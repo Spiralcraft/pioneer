@@ -31,6 +31,8 @@ import spiralcraft.log.Level;
 
 import spiralcraft.time.Clock;
 
+import spiralcraft.servlet.kit.HttpCookie;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 import javax.servlet.http.Cookie;
@@ -558,8 +560,9 @@ public class HttpServerRequest
   
   private void addSessionCookie(String name,String value,boolean secure)
   {
-    Cookie sessionCookie
-      =new Cookie(name,value);
+    HttpCookie sessionCookie
+      =new HttpCookie(name,value);
+    sessionCookie.setHttpOnly(true);
     sessionCookie.setPath("/");
   
   

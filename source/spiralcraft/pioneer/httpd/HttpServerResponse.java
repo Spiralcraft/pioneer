@@ -30,6 +30,7 @@ import java.io.OutputStream;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
 
 import spiralcraft.net.mime.ContentTypeHeader;
 import spiralcraft.pioneer.util.MappedList;
@@ -56,6 +57,8 @@ import spiralcraft.log.Level;
 import spiralcraft.log.ClassLog;
 
 import spiralcraft.pioneer.io.Governer;
+
+import spiralcraft.servlet.kit.HttpCookie;
 
 /**
  * Implementation of HttpServletResponse
@@ -109,8 +112,15 @@ public class HttpServerResponse
   public final static byte[] COOKIE_PATH="path".getBytes();
   public final static byte[] COOKIE_SECURE="secure".getBytes();
   public final static byte[] COOKIE_VERSION="version".getBytes();
-  public final static byte[] COOKIE_CROSS_SITE_FRAME
-  ="SameSite=None; Partitioned".getBytes();
+  public final static byte[] COOKIE_HTTP_ONLY="HttpOnly".getBytes();
+  public final static byte[] COOKIE_SAME_SITE="SameSite".getBytes();
+  public final static byte[] COOKIE_PARTITIONED="Partitioned".getBytes();
+  public final static byte[] SAME_SITE_LAX="Lax".getBytes();
+  public final static byte[] SAME_SITE_NONE="None".getBytes();
+
+  /** Cookie attributes the writer handles itself, not as other attributes */
+  private static final String ATTR_SAME_SITE="SameSite";
+  private static final String ATTR_PARTITIONED="Partitioned";
   
   private static final Charset UTF_8=Charset.forName("UTF-8");
   
@@ -768,6 +778,15 @@ public class HttpServerResponse
         boolean crossSiteFrame=isCrossSiteFrame();
         for (Cookie cookie : _cookies)
         {
+          HttpCookie httpCookie
+            =cookie instanceof HttpCookie?(HttpCookie) cookie:null;
+          String sameSite
+            =httpCookie!=null?httpCookie.getAttribute(ATTR_SAME_SITE):null;
+
+          // The container default for a cookie without its own SameSite:
+          //   None (with Secure and Partitioned) in a cross-site frame,
+          //   otherwise Lax
+          boolean frameDefault=sameSite==null && crossSiteFrame;
 
           if (debugProtocol)
           { _log.log(Level.DEBUG,"<<< Set-Cookie: "+cookie.getName()+"="+cookie.getValue());
@@ -827,7 +846,7 @@ public class HttpServerResponse
             _outputStream.write(EQUALS);
             _outputStream.write(cookie.getPath());
           }
-          if (cookie.getSecure() || crossSiteFrame)
+          if (cookie.getSecure() || frameDefault)
           { 
             _outputStream.write(SEMICOLON);
             _outputStream.write(SPACE);
@@ -841,12 +860,45 @@ public class HttpServerResponse
             _outputStream.write(EQUALS);
             _outputStream.write(Integer.toString(cookie.getVersion()));
           }
-          if (crossSiteFrame)
+          if (httpCookie!=null && httpCookie.isHttpOnly())
           {
             _outputStream.write(SEMICOLON);
             _outputStream.write(SPACE);
-            _outputStream.write(COOKIE_CROSS_SITE_FRAME);
-          }          
+            _outputStream.write(COOKIE_HTTP_ONLY);
+          }
+
+          _outputStream.write(SEMICOLON);
+          _outputStream.write(SPACE);
+          _outputStream.write(COOKIE_SAME_SITE);
+          _outputStream.write(EQUALS);
+          if (sameSite!=null)
+          { _outputStream.write(sameSite);
+          }
+          else if (frameDefault)
+          { _outputStream.write(SAME_SITE_NONE);
+          }
+          else
+          { _outputStream.write(SAME_SITE_LAX);
+          }
+
+          String partitioned
+            =httpCookie!=null?httpCookie.getAttribute(ATTR_PARTITIONED):null;
+          if (partitioned!=null || frameDefault)
+          {
+            _outputStream.write(SEMICOLON);
+            _outputStream.write(SPACE);
+            _outputStream.write(COOKIE_PARTITIONED);
+            if (partitioned!=null && !partitioned.isEmpty())
+            {
+              _outputStream.write(EQUALS);
+              _outputStream.write(partitioned);
+            }
+          }
+
+          if (httpCookie!=null)
+          { writeOtherCookieAttributes(httpCookie);
+          }
+
            
           _outputStream.write(EOL);
         }
@@ -1079,6 +1131,39 @@ public class HttpServerResponse
     }
     
    
+  }
+
+  /**
+   * Write the attributes of an HttpCookie that the cookie loop does not write
+   *   itself: "; name=value", or "; name" for an empty value.
+   */
+  private void writeOtherCookieAttributes(HttpCookie cookie)
+    throws IOException
+  {
+    for (Map.Entry<String,String> attribute
+          : cookie.getAttributes().entrySet()
+        )
+    {
+      String name=attribute.getKey();
+      if (name.equalsIgnoreCase(HttpCookie.DOMAIN)
+          || name.equalsIgnoreCase(HttpCookie.MAX_AGE)
+          || name.equalsIgnoreCase(HttpCookie.PATH)
+          || name.equalsIgnoreCase(HttpCookie.SECURE)
+          || name.equalsIgnoreCase(HttpCookie.HTTP_ONLY)
+          || name.equalsIgnoreCase(ATTR_SAME_SITE)
+          || name.equalsIgnoreCase(ATTR_PARTITIONED)
+         )
+      { continue;
+      }
+      _outputStream.write(SEMICOLON);
+      _outputStream.write(SPACE);
+      _outputStream.write(name);
+      if (!attribute.getValue().isEmpty())
+      {
+        _outputStream.write(EQUALS);
+        _outputStream.write(attribute.getValue());
+      }
+    }
   }
 
   /**
