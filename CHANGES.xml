@@ -14,7 +14,32 @@
     <details>
     
       <scm:Change>
-        <revision>-dev34
+        <revision>-dev35
+        </revision>
+                
+        <path>source/spiralcraft/pioneer/httpd
+        </path>
+        
+        <resources>
+          <URI>AbstractHttpServletRequest.java
+          </URI>
+          <URI>HttpServerResponse.java
+          </URI>
+          <URI>HttpServicContext.java
+          </URI>
+          <URI>SimpleHttpServicContext.java
+          </URI>
+        </resources>
+        
+        <notes>
+          <scm:Note>Add a hook for security header modification or logging
+          </scm:Note>
+        </notes>
+                
+      </scm:Change>
+
+      <scm:Change>
+        <revision>-dev35
         </revision>
                 
         <path>source/spiralcraft/pioneer/httpd
