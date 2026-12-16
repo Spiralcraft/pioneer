@@ -29,10 +29,9 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URI;
 
-import spiralcraft.common.Lifecycle;
 
-import spiralcraft.lang.Contextual;
 import spiralcraft.pioneer.io.Governer;
+import spiralcraft.servlet.kit.ResponseModifier;
 
 public interface HttpServiceContext
   extends HttpServerContext,ServletContext
@@ -168,6 +167,13 @@ public interface HttpServiceContext
   String getHostName();
   
   boolean getCookiesArePortSpecific();
+
+  /**
+   * <p>The ResponseModifier for security headers: this context's own, or its
+   *   parent's when none is configured here, or null.
+   * </p>
+   */
+  ResponseModifier getSecurityHeaderModifier();
   
 
   

@@ -59,12 +59,15 @@ import spiralcraft.log.ClassLog;
 import spiralcraft.pioneer.io.Governer;
 
 import spiralcraft.servlet.kit.HttpCookie;
+import spiralcraft.servlet.kit.ResponseModifier;
+import spiralcraft.servlet.kit.StatusResponse;
 
 /**
  * Implementation of HttpServletResponse
  */
 public class HttpServerResponse
   implements HttpServletResponse
+            ,StatusResponse
 {
   
   private static final ClassLog _log=ClassLog.getInstance(HttpServerResponse.class);
@@ -140,6 +143,7 @@ public class HttpServerResponse
   private String _version;
   private int _status;
   private String _reason;
+  private ResponseModifier _responseModifier;
   private boolean _sentHeaders=false;
   private ServerOutputStream _outputStream;
   private boolean _shouldClose=false;
@@ -199,6 +203,7 @@ public class HttpServerResponse
   public void recycle()
   {
     resetResponseState();
+    _responseModifier=null;
 
     _version=null;
     _sentHeaders=false;
@@ -326,6 +331,15 @@ public class HttpServerResponse
 
   public void setGoverner(Governer governer)
   { _outputStream.setGoverner(governer);
+  }
+
+  /**
+   * <p>The ResponseModifier run once before the headers are sent; kept
+   *   through reset(), cleared by recycle().
+   * </p>
+   */
+  public void setResponseModifier(ResponseModifier modifier)
+  { _responseModifier=modifier;
   }
 
   @Override
@@ -1196,6 +1210,10 @@ public class HttpServerResponse
     
     if (_reason==null)
     { _reason="OK";
+    }
+
+    if (_responseModifier!=null)
+    { _responseModifier.modify(_request,this);
     }
 
 	  if (getHeader(HDR_DATE)==null

@@ -92,6 +92,7 @@ import spiralcraft.meter.Register;
 import spiralcraft.net.ip.AddressSet;
 import spiralcraft.servlet.PublicLocator;
 import spiralcraft.servlet.autofilter.Controller;
+import spiralcraft.servlet.kit.ResponseModifier;
 import spiralcraft.net.http.AcceptHeader;
 
 public class SimpleHttpServiceContext
@@ -145,6 +146,7 @@ public class SimpleHttpServiceContext
   private Resource _extensionMimeTypeMapResource;
   private Governer _governer;
   private int _maxStreamBitsPerSecond;
+  private ResponseModifier _securityHeaderModifier;
   private ServletAuthenticator _authenticator;
   private HashMap<String,String> _authenticatedMethods
     =new HashMap<String,String>();
@@ -258,6 +260,11 @@ public class SimpleHttpServiceContext
           SimpleGoverner governer=new SimpleGoverner();
           governer.setRateBitsPerSecond(_maxStreamBitsPerSecond);
           ((HttpServerResponse) response).setGoverner(governer);
+        }
+
+        ResponseModifier modifier=getSecurityHeaderModifier();
+        if (modifier!=null)
+        { ((HttpServerResponse) response).setResponseModifier(modifier);
         }
       }
       
@@ -2483,6 +2490,30 @@ public class SimpleHttpServiceContext
   public void setMaxStreamBitsPerSecond(int bps)
   { 
     _maxStreamBitsPerSecond=bps;
+  }
+
+  /**
+   * <p>The ResponseModifier that sets the security headers of the responses
+   *   of this context and of its child contexts that configure none
+   *   (spiralcraft.servlet.kit.SecurityHeaderModifier).
+   * </p>
+   */
+  public void setSecurityHeaderModifier(ResponseModifier modifier)
+  { _securityHeaderModifier=modifier;
+  }
+
+  @Override
+  public ResponseModifier getSecurityHeaderModifier()
+  {
+    if (_securityHeaderModifier!=null)
+    { return _securityHeaderModifier;
+    }
+    else if (_parentContext!=null)
+    { return _parentContext.getSecurityHeaderModifier();
+    }
+    else
+    { return null;
+    }
   }
 
   public void setMaxSessionInactiveInterval(int secs)

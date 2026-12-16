@@ -469,7 +469,6 @@ public abstract class AbstractHttpServletRequest
 	@Override
   public int getContentLength()
 	{ 
-	  String value=getHeader("Content-Length");
 	  return getIntHeader("Content-Length");
 	}
 	
