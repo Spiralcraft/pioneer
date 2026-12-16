@@ -17,6 +17,28 @@
         <revision>-dev34
         </revision>
                 
+        <path>source/spiralcraft/pioneer/httpd
+        </path>
+        
+        <resources>
+          <URI>HttpServerRequest.java
+          </URI>
+          <URI>HttpServerResponse.java
+          </URI>
+        </resources>
+        
+        <notes>
+          <scm:Note>Implement secure cookie features
+          </scm:Note>
+        </notes>
+                
+      </scm:Change>
+
+
+      <scm:Change>
+        <revision>-dev34
+        </revision>
+                
         <path>source/spiralcraft/pioneer/httpd/HttpServerResponse.java
         </path>
         
