@@ -45,9 +45,12 @@ public class DispatchServerResponse
   private final DispatcherType dispatcherType;
   
   /**
-   * @param dispatcherType INCLUDE ignores the content type, as it ignores
-   *   the status and headers; ERROR passes the content type to the
-   *   containing response, so an error page declares its own
+   * @param dispatcherType INCLUDE ignores everything but the body, as an
+   *   include does; ERROR treats the error page as a forward and passes
+   *   the content type, character encoding, locale, headers and cookies to
+   *   the containing response, while the status, content length, reset,
+   *   sendError and sendRedirect stay with the container, which set the
+   *   error status
    */
   public DispatchServerResponse
     (HttpServletResponse containingResponse
@@ -60,6 +63,10 @@ public class DispatchServerResponse
     this.debugSettings=debugSettings;
   }
   
+  private boolean isError()
+  { return dispatcherType==DispatcherType.ERROR;
+  }
+
   @Override
   public int getBufferSize()
   { return super.getBufferSize();
@@ -83,7 +90,10 @@ public class DispatchServerResponse
 
   @Override
   public void addCookie(Cookie cookie)
-  { 
+  {
+    if (isError())
+    { super.addCookie(cookie);
+    }
   }
 
   @Override
@@ -133,7 +143,10 @@ public class DispatchServerResponse
 
   @Override
   public void setLocale(Locale locale)
-  { 
+  {
+    if (isError())
+    { super.setLocale(locale);
+    }
   }
 
   @Override
@@ -156,38 +169,56 @@ public class DispatchServerResponse
   @Override
   public void setIntHeader(String name, int value)
   {
+    if (isError())
+    { super.setIntHeader(name,value);
+    }
   }
 
   @Override
   public void setDateHeader(String name, long date)
   {
+    if (isError())
+    { super.setDateHeader(name,date);
+    }
   }
   
   @Override
   public void addIntHeader(String name, int value)
-  { 
+  {
+    if (isError())
+    { super.addIntHeader(name,value);
+    }
   }
 
   @Override
   public void addDateHeader(String name,long date)
-  { 
+  {
+    if (isError())
+    { super.addDateHeader(name,date);
+    }
   }
 
   @Override
   public void addHeader(String name, String value)
-  { 
+  {
+    if (isError())
+    { super.addHeader(name,value);
+    }
   }
 
   @Override
   public void setHeader(String name, String value)
   {
+    if (isError())
+    { super.setHeader(name,value);
+    }
   }
 
 
   @Override
   public void setContentType(String value)
   { 
-    if (dispatcherType==DispatcherType.ERROR)
+    if (isError())
     {
       super.setContentType(value);
       return;
@@ -205,6 +236,9 @@ public class DispatchServerResponse
   @Override
   public void setCharacterEncoding(String encoding)
   {
+    if (isError())
+    { super.setCharacterEncoding(encoding);
+    }
   }
   
   @Override
