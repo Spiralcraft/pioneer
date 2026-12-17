@@ -21,6 +21,7 @@ import javax.servlet.http.HttpServletResponseWrapper;
 import javax.servlet.ServletOutputStream;
 
 import spiralcraft.log.ClassLog;
+import spiralcraft.servlet.kit.DispatcherType;
 
 import java.util.Locale;
 
@@ -41,13 +42,21 @@ public class DispatchServerResponse
     =ClassLog.getInstance(DispatchServerResponse.class);
   
   private final DebugSettings debugSettings;
+  private final DispatcherType dispatcherType;
   
+  /**
+   * @param dispatcherType INCLUDE ignores the content type, as it ignores
+   *   the status and headers; ERROR passes the content type to the
+   *   containing response, so an error page declares its own
+   */
   public DispatchServerResponse
     (HttpServletResponse containingResponse
+    ,DispatcherType dispatcherType
     ,DebugSettings debugSettings
     )
   { 
     super(containingResponse);
+    this.dispatcherType=dispatcherType;
     this.debugSettings=debugSettings;
   }
   
@@ -178,6 +187,11 @@ public class DispatchServerResponse
   @Override
   public void setContentType(String value)
   { 
+    if (dispatcherType==DispatcherType.ERROR)
+    {
+      super.setContentType(value);
+      return;
+    }
     if (debugSettings.getDebugAPI())
     { log.fine("Ignoring setContentType(\""+value+")\"");
     }

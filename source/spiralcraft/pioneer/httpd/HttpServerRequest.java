@@ -31,6 +31,7 @@ import spiralcraft.log.Level;
 
 import spiralcraft.time.Clock;
 
+import spiralcraft.servlet.kit.DispatcherType;
 import spiralcraft.servlet.kit.HttpCookie;
 
 import javax.servlet.http.HttpServletRequest;
@@ -138,7 +139,7 @@ public class HttpServerRequest
   private boolean debugAPI;
   private HttpServer server;
 
-  { _source=RequestSource.REQUEST;
+  { _source=DispatcherType.REQUEST;
   }
   
   public HttpServerRequest(HttpServer server,DebugSettings debugSettings)

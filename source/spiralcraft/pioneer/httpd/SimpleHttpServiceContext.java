@@ -92,6 +92,7 @@ import spiralcraft.meter.Register;
 import spiralcraft.net.ip.AddressSet;
 import spiralcraft.servlet.PublicLocator;
 import spiralcraft.servlet.autofilter.Controller;
+import spiralcraft.servlet.kit.DispatcherType;
 import spiralcraft.servlet.kit.ResponseModifier;
 import spiralcraft.net.http.AcceptHeader;
 
@@ -444,7 +445,7 @@ public class SimpleHttpServiceContext
       return;
     }
         
-    if (request.getSource()==AbstractHttpServletRequest.RequestSource.ERROR)
+    if (request.getSource()==DispatcherType.ERROR)
     { 
       log.warning("Error sending error page: "+request.getRequestURI());
       response.setStatus(500);

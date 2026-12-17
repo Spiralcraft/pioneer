@@ -43,6 +43,7 @@ import spiralcraft.time.Clock;
 
 
 import spiralcraft.pioneer.servlet.VariableManager;
+import spiralcraft.servlet.kit.DispatcherType;
 
 import spiralcraft.util.IteratorEnumeration;
 
@@ -76,14 +77,6 @@ public abstract class AbstractHttpServletRequest
     _altDateFormats[2].setTimeZone(TimeZone.getTimeZone("GMT"));
   }
 
-  public enum RequestSource
-  {
-    FORWARD
-    ,INCLUDE
-    ,REQUEST
-    ,ERROR
-  }
-  
 	protected class Variable
 	{
 		public String name;
@@ -110,7 +103,7 @@ public abstract class AbstractHttpServletRequest
   protected DebugSettings debugSettings;
   protected String _characterEncoding;
   protected ContentTypeHeader _contentType;
-  protected RequestSource _source;
+  protected DispatcherType _source;
 
   protected ClassLog _log
     =ClassLog.getInstance(AbstractHttpServletRequest.class);
@@ -149,7 +142,7 @@ public abstract class AbstractHttpServletRequest
 
   }
 
-  public RequestSource getSource()
+  public DispatcherType getSource()
   { return _source;
   }
   

@@ -23,7 +23,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import spiralcraft.log.ClassLog;
-import spiralcraft.pioneer.httpd.AbstractHttpServletRequest.RequestSource;
+import spiralcraft.servlet.kit.DispatcherType;
 
 import java.io.IOException;
 
@@ -66,12 +66,13 @@ public class ServerRequestDispatcher
       =new DispatchServerRequest
         ((HttpServletRequest) request
         ,uri
-        ,RequestSource.INCLUDE
+        ,DispatcherType.INCLUDE
         ,context.getDebugSettings()
         );
     DispatchServerResponse dispatchResponse
       =new DispatchServerResponse
         ((HttpServletResponse) response
+        ,DispatcherType.INCLUDE
         ,context.getDebugSettings()
         );
 
@@ -92,7 +93,7 @@ public class ServerRequestDispatcher
       =new DispatchServerRequest
         ((HttpServletRequest) request
         ,uri
-        ,RequestSource.FORWARD
+        ,DispatcherType.FORWARD
         ,context.getDebugSettings()
         );
 
@@ -125,7 +126,7 @@ public class ServerRequestDispatcher
       =new DispatchServerRequest
       ((HttpServletRequest) request
       ,uri
-      ,RequestSource.ERROR
+      ,DispatcherType.ERROR
       ,context.getDebugSettings()
       );
     
@@ -160,6 +161,7 @@ public class ServerRequestDispatcher
     DispatchServerResponse dispatchResponse
       =new DispatchServerResponse
         ((HttpServletResponse) response
+        ,DispatcherType.ERROR
         ,context.getDebugSettings()
         );
     

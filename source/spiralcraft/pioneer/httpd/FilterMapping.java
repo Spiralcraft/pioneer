@@ -14,7 +14,7 @@
 //
 package spiralcraft.pioneer.httpd;
 
-import spiralcraft.pioneer.httpd.AbstractHttpServletRequest.RequestSource;
+import spiralcraft.servlet.kit.DispatcherType;
 
 public class FilterMapping
     extends PatternMapping
@@ -114,7 +114,7 @@ public class FilterMapping
   { this.global=global;
   }
   
-  public boolean matchesDispatch(RequestSource source)
+  public boolean matchesDispatch(DispatcherType source)
   {
     switch (source)
     {

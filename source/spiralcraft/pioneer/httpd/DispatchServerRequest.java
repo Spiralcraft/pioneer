@@ -14,6 +14,7 @@
 //
 package spiralcraft.pioneer.httpd;
 
+import spiralcraft.servlet.kit.DispatcherType;
 import spiralcraft.util.IteratorEnumeration;
 
 import javax.servlet.http.HttpServletRequest;
@@ -52,7 +53,7 @@ public class DispatchServerRequest
 	public DispatchServerRequest
     (HttpServletRequest containingRequest
     ,String uri
-    ,RequestSource source
+    ,DispatcherType source
     ,DebugSettings debugSettings
     )
   { 
@@ -93,7 +94,7 @@ public class DispatchServerRequest
     
     if (original)
     {
-      String nature=(source!=RequestSource.INCLUDE?"forward":"include");
+      String nature=(source!=DispatcherType.INCLUDE?"forward":"include");
       setAttribute
         ("javax.servlet."+nature+".request_uri"
         ,containingRequest.getRequestURI()
