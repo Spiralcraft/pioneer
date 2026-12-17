@@ -16,6 +16,42 @@
       <scm:Change>
         <revision>-dev35
         </revision>
+
+        <notes>
+          <scm:Note>Add error dispatch content type pass-through
+          </scm:Note>
+          <scm:Note>Harmonize DispatchType with future servlet API
+          </scm:Note>
+        </notes>
+                
+        <path>source/spiralcraft/pioneer/httpd
+        </path>
+        
+        <resources>
+          <URI>AbstractHttpServletRequest.java
+          </URI>
+          <URI>DispatchServerRequest.java
+          </URI>
+          <URI>DispatchServerResponse.java
+          </URI>
+          <URI>FilterMapping.java
+          </URI>
+          <URI>HttpServerRequest.java
+          </URI>
+          <URI>ServerRequestDispatcher.java
+          </URI>
+          <URI>ServletRequestDispatcher.java
+          </URI>
+          <URI>SimpleHttpServicContext.java
+          </URI>
+        </resources>
+        
+                
+      </scm:Change>
+
+      <scm:Change>
+        <revision>-dev35
+        </revision>
                 
         <path>source/spiralcraft/pioneer/httpd
         </path>
