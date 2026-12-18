@@ -18,6 +18,35 @@
         </revision>
 
         <notes>
+          <scm:Note>Implement httpsOnly at the Context level
+          </scm:Note>
+        </notes>
+                
+        <path>source/spiralcraft/pioneer/httpd
+        </path>
+        
+        <resources>
+          <URI>HttpServer.java
+          </URI>
+          <URI>HttpServerResponse.java
+          </URI>
+          <URI>HttpServiceContext.java
+          </URI>
+          <URI>SecurityConstraint.java
+          </URI>
+          <URI>SimpleHttpServiceContext.java
+          </URI>
+          
+        </resources>
+        
+                
+      </scm:Change>
+      
+      <scm:Change>
+        <revision>-dev35
+        </revision>
+
+        <notes>
           <scm:Note>Add error dispatch content type pass-through
           </scm:Note>
           <scm:Note>Harmonize DispatchType with future servlet API
