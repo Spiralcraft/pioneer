@@ -692,6 +692,12 @@ public class SimpleHttpServiceContext
     if (debug)
     { log.fine("Redirecting to secure channel: "+status+" "+location);
     }
+    response.setContentLength(0);
+    response.setHeader
+      (HttpServerResponse.HDR_CONNECTION
+      , HttpServerResponse.CONNECTION_CLOSE
+      );
+    
     response.sendRedirect(location,status);
   }
 
