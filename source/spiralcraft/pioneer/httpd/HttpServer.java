@@ -238,9 +238,7 @@ public class HttpServer
       for (HttpServerContext ctx: serverContexts)
       { startServerContext(ctx);
       }
-      if (_serverInfo==null)
-      { _serverInfo="Spiralcraft HTTPD";
-      }
+
       started=true;
       super.start();
     }
@@ -536,7 +534,9 @@ public class HttpServer
             if (!done)
             {
               _response.start(socket,factory);
-              _response.setHeader(HttpServerResponse.HDR_SERVER,_serverInfo);
+              if (_serverInfo!=null)
+              { _response.setHeader(HttpServerResponse.HDR_SERVER,_serverInfo);
+              }
             
               try
               { 

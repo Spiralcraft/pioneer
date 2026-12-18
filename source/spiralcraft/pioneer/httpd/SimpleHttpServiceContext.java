@@ -135,7 +135,7 @@ public class SimpleHttpServiceContext
     =new Stack<FilterHolder>();
 
 
-  private String _serverInfo="Spiralcraft HTTPD";
+  private String _serverInfo;
 //  private URL _baseUrl;
   private Hashtable<String,Object> _attributes;
   private String _defaultUriCompletion;
@@ -148,6 +148,7 @@ public class SimpleHttpServiceContext
   private Governer _governer;
   private int _maxStreamBitsPerSecond;
   private ResponseModifier _securityHeaderModifier;
+  private ResponseModifier securityHeaderModifierResolved;
   private ServletAuthenticator _authenticator;
   private HashMap<String,String> _authenticatedMethods
     =new HashMap<String,String>();
@@ -191,6 +192,8 @@ public class SimpleHttpServiceContext
   private Boolean cookiesArePortSpecific;
   private Integer securePort;
   private Integer standardPort;
+  private Boolean httpsOnly;
+  private boolean httpsOnlyResolved;
   
   private SecurityConstraint[] securityConstraints;
   
@@ -263,9 +266,10 @@ public class SimpleHttpServiceContext
           ((HttpServerResponse) response).setGoverner(governer);
         }
 
-        ResponseModifier modifier=getSecurityHeaderModifier();
-        if (modifier!=null)
-        { ((HttpServerResponse) response).setResponseModifier(modifier);
+        if (securityHeaderModifierResolved!=null)
+        {
+          ((HttpServerResponse) response)
+            .setResponseModifier(securityHeaderModifierResolved);
         }
       }
       
@@ -580,6 +584,16 @@ public class SimpleHttpServiceContext
       return false;
     }
     
+    if (httpsOnlyResolved && !request.isSecure() && !request.isDispatch())
+    {
+
+      redirectToSecure(request,(HttpServerResponse) response);
+      if (log.canLog(Level.INFO))
+      { log.info("Redirected insecure request "+request.getRequestURL());
+      }
+      return false;
+    }
+
     if (request instanceof HttpServerRequest)
     {
       // Filtering specific to end-client requests
@@ -640,29 +654,45 @@ public class SimpleHttpServiceContext
             break; // First matching constraint that requires secure channel
                    // takes precedent
           }
-          else if (constraint.getPreferStandardChannel() && request.isSecure())
-          {
-            URI requestURI
-              =URI.create("http://"
-                    +request.getServerName()
-                    +(request.getStandardPort()!=80
-                      ?":"+request.getStandardPort()
-                      :""
-                    )
-                    +request.getRequestURI()
-                    +( (request.getQueryString()!=null)
-                        ?"?"+request.getQueryString()
-                        :""
-                     )
-                    );
-            response.sendRedirect(requestURI.toString());
-            return false;
-            
-          }
         }
       }
     }
     return true;
+  }
+
+  /**
+   * <p>Redirect a plain request to the same host, path and query on the
+   *   secure port: 301 for GET and HEAD, 308 for other methods, which keeps
+   *   the method and the body.
+   * </p>
+   */
+  private void redirectToSecure
+    (AbstractHttpServletRequest request
+    ,HttpServerResponse response
+    )
+    throws IOException
+  {
+    String location
+      ="https://"
+      +request.getServerName()
+      +(request.getSecurePort()!=443
+        ?":"+request.getSecurePort()
+        :""
+       )
+      +request.getRequestURI()
+      +(request.getQueryString()!=null
+        ?"?"+request.getQueryString()
+        :""
+       );
+    String method=request.getMethod();
+    int status
+      ="GET".equals(method) || "HEAD".equals(method)
+      ?HttpServletResponse.SC_MOVED_PERMANENTLY
+      :HttpServerResponse.SC_PERMANENT_REDIRECT;
+    if (debug)
+    { log.fine("Redirecting to secure channel: "+status+" "+location);
+    }
+    response.sendRedirect(location,status);
   }
 
 
@@ -2517,6 +2547,30 @@ public class SimpleHttpServiceContext
     }
   }
 
+  /**
+   * <p>Redirect plain HTTP requests to HTTPS before any other handling,
+   *   in this context and its child contexts. Unset, a context follows its
+   *   parent.
+   * </p>
+   */
+  public void setHttpsOnly(boolean httpsOnly)
+  { this.httpsOnly=httpsOnly;
+  }
+
+  @Override
+  public boolean isHttpsOnly()
+  {
+    if (httpsOnly!=null)
+    { return httpsOnly;
+    }
+    else if (_parentContext!=null)
+    { return _parentContext.isHttpsOnly();
+    }
+    else
+    { return false;
+    }
+  }
+
   public void setMaxSessionInactiveInterval(int secs)
   { _maxSessionInactiveInterval=secs;
   }
@@ -2623,6 +2677,11 @@ public class SimpleHttpServiceContext
     { debugSettings=_parentContext.getDebugSettings();
     }
     
+    // Fixed after start: resolved once here, not through the parents on
+    //   every request
+    httpsOnlyResolved=isHttpsOnly();
+    securityHeaderModifierResolved=getSecurityHeaderModifier();
+
     if (_docRootDir!=null)
     {
       if (!_docRootDir.isAbsolute())
@@ -2756,7 +2815,13 @@ public class SimpleHttpServiceContext
       loadWAR();
     }
     
-    new PublicLocator(getHostName(),getStandardPort(),getSecurePort(),getContextPath())
+    new PublicLocator
+      (getHostName()
+      ,getStandardPort()
+      ,getSecurePort()
+      ,getContextPath()
+      ,httpsOnlyResolved
+      )
       .set(this);
     
     // Push the ClassLoader for this context

@@ -444,13 +444,22 @@ public class HttpServerResponse
   @Override
   public void sendRedirect(String location)
     throws IOException
+  { sendRedirect(location,SC_MOVED_TEMPORARILY);
+  }
+
+  /**
+   * <p>Redirect with the given status, such as 301, 302, 307 or 308.
+   * </p>
+   */
+  public void sendRedirect(String location,int status)
+    throws IOException
   {
     if (debugAPI)
-    { _log.fine(location);
+    { _log.fine(status+" "+location);
     }
 
     setHeader(HDR_LOCATION,location);
-    setStatus(SC_MOVED_TEMPORARILY);
+    setStatus(status);
     sendHeaders();
     if (_writer!=null)
     { _writer.flush();
@@ -1100,6 +1109,9 @@ public class HttpServerResponse
     return false;
   }
 
+  /** Permanent Redirect (RFC 9110), not in the servlet 2.4 API */
+  public static final int SC_PERMANENT_REDIRECT=308;
+
   private final static HashMap<Integer,String> _statusMap 
     = new HashMap<Integer,String>();
   static
@@ -1131,6 +1143,8 @@ public class HttpServerResponse
     { 
       _log.log(Level.WARNING,"Exception creating error map",x);
     }
+    // Not in the servlet 2.4 constants
+    _statusMap.put(SC_PERMANENT_REDIRECT,"PERMANENT REDIRECT");
   }
 
   static class Variable

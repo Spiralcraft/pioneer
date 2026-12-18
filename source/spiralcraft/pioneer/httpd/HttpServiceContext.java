@@ -174,6 +174,13 @@ public interface HttpServiceContext
    * </p>
    */
   ResponseModifier getSecurityHeaderModifier();
+
+  /**
+   * <p>Whether plain HTTP requests are redirected to HTTPS: this context's
+   *   own setting, or its parent's when none is configured here, or false.
+   * </p>
+   */
+  boolean isHttpsOnly();
   
 
   
