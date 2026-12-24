@@ -5,6 +5,10 @@
   <name>spiralcraft.pioneer.httpd httpsOnly, HSTS and the session cookie
   </name>
 
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
   <!-- Against the server of test/Test.assy.xml -->
   <sequence>
     <test:Assertion>
