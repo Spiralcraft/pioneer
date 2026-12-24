@@ -20,6 +20,8 @@
         <notes>
           <scm:Note>Implement httpsOnly at the Context level
           </scm:Note>
+          <scm:Note>Add HSTS headers
+          </scm:Note>
         </notes>
                 
         <path>source/spiralcraft/pioneer/httpd
@@ -27,6 +29,8 @@
         
         <resources>
           <URI>HttpServer.java
+          </URI>
+          <URI>HttpServerRequest.java
           </URI>
           <URI>HttpServerResponse.java
           </URI>
