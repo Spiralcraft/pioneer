@@ -1,0 +1,34 @@
+<project name="spiralcraft-pioneer.test" basedir="." default="test">
+
+  <import file="../build.xml"/>
+
+  <!--
+    Runs Test.assy.xml: a server on ports 47180 and 47443 for the length of
+    the run, its TLS key made here, so no key is kept in the repository.
+  -->
+  <target name="test" depends="clean">
+    <genkey
+      alias="test"
+      keystore="out/keystore.jks"
+      storetype="JKS"
+      storepass="changeit"
+      keypass="changeit"
+      keyalg="RSA"
+      keysize="2048"
+      validity="1"
+      dname="CN=localhost"
+    />
+    <devtask
+      codebase=".."
+      exec="--log out/spiralcraft --consoleLog Test"
+    />
+  </target>
+
+  <target name="clean">
+    <mkdir dir="out"/>
+    <delete>
+      <fileset dir="out" includes="**/*"/>
+    </delete>
+  </target>
+
+</project>

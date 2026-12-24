@@ -1,0 +1,119 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd httpsOnly, HSTS and the session cookie
+  </name>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>HSTS on a secure page
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (true,47443,"GET","on.test","/test.html")
+      </subjectX>
+      <testX>.contains("Strict-Transport-Security: max-age=300")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>HSTS on a secure 404 error page
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (true,47443,"GET","on.test","/none.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 404")
+        &amp;&amp; .contains("Strict-Transport-Security: max-age=300")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>HSTS on a secure static file
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (true,47443,"GET","on.test","/cross.svg")
+      </subjectX>
+      <testX>.contains("Strict-Transport-Security: max-age=300")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>HSTS on a secure page without httpsOnly
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (true,47443,"GET","off.test","/test.html")
+      </subjectX>
+      <testX>.contains("Strict-Transport-Security: max-age=300")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a plain GET under httpsOnly is a closed, empty 301, without HSTS
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","on.test","/test.html?a=1")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 301")
+        &amp;&amp; .contains("Location: https://on.test:47443/test.html?a=1")
+        &amp;&amp; .contains("Content-Length: 0")
+        &amp;&amp; .contains("Connection: close")
+        &amp;&amp; !.contains("Strict-Transport-Security")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a plain POST under httpsOnly is a 308
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"POST","on.test","/session/x")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 308 PERMANENT REDIRECT")
+        &amp;&amp; .contains("Location: https://on.test:47443/session/x")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a plain page without httpsOnly is served, without HSTS
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/test.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+        &amp;&amp; !.contains("Strict-Transport-Security")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>JSESSIONID is Secure under httpsOnly
+      </name>
+      <subjectX>[@ht:RawClient].@cookie
+          (true,47443,"on.test","/session/x","JSESSIONID")
+      </subjectX>
+      <testX>.contains("; secure;") &amp;&amp; .contains("HttpOnly")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>JSESSIONID is not Secure without httpsOnly
+      </name>
+      <subjectX>[@ht:RawClient].@cookie
+          (true,47443,"off.test","/session/x","JSESSIONID")
+      </subjectX>
+      <testX>!.isEmpty()
+        &amp;&amp; !.contains("secure")
+        &amp;&amp; .contains("HttpOnly")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>JSESSIONTAGSSL stays Secure without httpsOnly
+      </name>
+      <subjectX>[@ht:RawClient].@cookie
+          (true,47443,"off.test","/session/x","JSESSIONTAGSSL")
+      </subjectX>
+      <testX>.contains("; secure;")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>
