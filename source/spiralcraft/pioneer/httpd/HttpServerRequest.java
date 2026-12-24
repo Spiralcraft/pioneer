@@ -551,7 +551,13 @@ public class HttpServerRequest
         { return _session;
         }
         else
-        { addSessionCookie(_context.getSessionCookieName(),_session.getId(),false);
+        {
+          // Secure only where plain requests never reach a session
+          addSessionCookie
+            (_context.getSessionCookieName()
+            ,_session.getId()
+            ,_context.isHttpsOnly()
+            );
         }
       }
       validateSecureSession();

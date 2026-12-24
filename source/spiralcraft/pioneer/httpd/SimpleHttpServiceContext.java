@@ -2563,8 +2563,23 @@ public class SimpleHttpServiceContext
   { this.httpsOnly=httpsOnly;
   }
 
+  /**
+   * <p>The value resolved at start once the context is initialized;
+   *   before that, resolved through the parents.
+   * </p>
+   */
   @Override
   public boolean isHttpsOnly()
+  { return _initialized?httpsOnlyResolved:resolveHttpsOnly();
+  }
+
+  /**
+   * <p>This context's setting, else its parent's, else false. Must not call
+   *   this context's own isHttpsOnly(), which start() runs after
+   *   _initialized is set.
+   * </p>
+   */
+  private boolean resolveHttpsOnly()
   {
     if (httpsOnly!=null)
     { return httpsOnly;
@@ -2685,7 +2700,7 @@ public class SimpleHttpServiceContext
     
     // Fixed after start: resolved once here, not through the parents on
     //   every request
-    httpsOnlyResolved=isHttpsOnly();
+    httpsOnlyResolved=resolveHttpsOnly();
     securityHeaderModifierResolved=getSecurityHeaderModifier();
 
     if (_docRootDir!=null)
