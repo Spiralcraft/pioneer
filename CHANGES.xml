@@ -13,6 +13,36 @@
     
     <details>
     
+
+      <scm:Change>
+        <revision>-dev35
+        </revision>
+
+        <notes>
+          <scm:Note>Reject requests with excess path encoding
+          </scm:Note>
+        </notes>
+                
+        <path>source/spiralcraft/pioneer/httpd/SimpleHttpServiceContext.java
+        </path>
+                        
+      </scm:Change>
+
+
+      <scm:Change>
+        <revision>-dev35
+        </revision>
+
+        <notes>
+          <scm:Note>Use SecureRandom for sessionId
+          </scm:Note>
+        </notes>
+                
+        <path>source/spiralcraft/pioneer/httpd/RandomSessionId.java
+        </path>
+                        
+      </scm:Change>
+
       <scm:Change>
         <revision>-dev35
         </revision>
