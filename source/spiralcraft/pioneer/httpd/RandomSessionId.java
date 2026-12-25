@@ -17,7 +17,7 @@
  */
 package spiralcraft.pioneer.httpd;
 
-import java.util.Random;
+import java.security.SecureRandom;
 
 public class RandomSessionId
 {
@@ -60,7 +60,8 @@ public class RandomSessionId
     ,'9'
     };
 
-  private static final Random RANDOM=new Random();
+  // An id is a credential: it must not be predictable from other ids
+  private static final SecureRandom RANDOM=new SecureRandom();
 
   public static String nextId()
   {
