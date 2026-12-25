@@ -1,0 +1,104 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd dot segments in a request path
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>a file outside the document root is refused
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/../FileServlet.xml")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a parent segment that stays in the document root is refused
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/session/../test.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a path that ends in a parent segment is refused
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/session/..")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a percent-encoded parent segment is refused
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/session/%2e%2E/x")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a half-encoded parent segment is refused
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/session/.%2e/x")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a current-directory segment is refused
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/./test.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a parent segment before a session token is refused
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/session/..;jsessionid=x")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>dots within a segment are served
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/session/..a/b../...")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a parent path in the query is served
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/test.html?u=/../x")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

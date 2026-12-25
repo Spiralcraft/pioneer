@@ -56,6 +56,7 @@ import java.util.Vector;
 import java.util.Hashtable;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.regex.Pattern;
 import java.net.URI;
 import java.net.URL;
 import java.net.MalformedURLException;
@@ -105,6 +106,12 @@ public class SimpleHttpServiceContext
   
   //private static final String DEBUG_GROUP
   //  =SimpleHttpServiceContext.class.getName();
+
+  /**
+   * A "." or ".." segment in a request path, plain or percent-encoded
+   */
+  private static final Pattern DOT_SEGMENT
+    =Pattern.compile("/(\\.|%2[eE]){1,2}(/|$)");
 
   private File _docRootDir;
   private URI _docRootURI;
@@ -598,7 +605,25 @@ public class SimpleHttpServiceContext
     {
       // Filtering specific to end-client requests
       
-      if (request.getRequestURI().startsWith("/WEB-INF"))
+      if (DOT_SEGMENT.matcher(request.getRequestURI()).find())
+      {
+        // Would name a file outside the document root, or in WEB-INF
+        response.sendError(400);
+        return false;
+      }
+
+      String path=request.getRequestURI()
+        .substring(request.getContextPath().length());
+      if (path.indexOf('%')>=0)
+      { path=URLEncoder.decode(path);
+      }
+      if (path==null)
+      {
+        // Undecodable
+        response.sendError(400);
+        return false;
+      }
+      if (path.startsWith("/WEB-INF"))
       { 
         response.sendError(403);
         return false;

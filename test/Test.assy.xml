@@ -8,9 +8,10 @@
     The module's tests, run by test.ant.xml from this directory.
 
     The service is a server on two high ports, plain and TLS, with the TLS
-    key test.ant.xml makes in out/. Its two host contexts, on.test with
+    key test.ant.xml makes in out/. Two of its host contexts, on.test with
     httpsOnly and off.test without, share the root's
     SecurityHeaderModifier.
+    The third, alias.test, has a context under the path /app.
   -->
   <service>
     <httpd:HttpService>
@@ -146,6 +147,44 @@
                 </httpd:SimpleHttpServiceContext>
               </context>
             </httpd:HostMapping>
+            <httpd:HostMapping>
+              <hostNames>alias.test
+              </hostNames>
+              <context>
+                <httpd:MultiAliasHttpServiceContext>
+                  <documentRoot>webroot
+                  </documentRoot>
+                  <pathMappings>
+                    <httpd:PathMapping>
+                      <name>app
+                      </name>
+                      <context>
+                        <httpd:SimpleHttpServiceContext>
+                          <documentRoot>webroot
+                          </documentRoot>
+                          <servletMappings>
+                            <httpd:ServletMapping>
+                              <servletName>file
+                              </servletName>
+                              <URLPattern>/
+                              </URLPattern>
+                            </httpd:ServletMapping>
+                          </servletMappings>
+                          <servletHolders>
+                            <httpd:ServletHolder>
+                              <servletName>file
+                              </servletName>
+                              <dataURI>FileServlet.xml
+                              </dataURI>
+                            </httpd:ServletHolder>
+                          </servletHolders>
+                        </httpd:SimpleHttpServiceContext>
+                      </context>
+                    </httpd:PathMapping>
+                  </pathMappings>
+                </httpd:MultiAliasHttpServiceContext>
+              </context>
+            </httpd:HostMapping>
           </hostMappings>
         </httpd:MultiHostHttpServiceContext>
       </serviceContext>
@@ -156,6 +195,12 @@
     <task:Sequence>
       <scenarios>
         <ht:HttpsOnlyTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:DotSegmentTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:WebInfTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
       </scenarios>
