@@ -203,6 +203,12 @@
         <ht:WebInfTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
+        <ht:SessionIdTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:PathEncodingTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
       </scenarios>
     </task:Sequence>
   </chain>

@@ -1,0 +1,114 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd needless encoding in a request path
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>an encoded letter is refused
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/%74est.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an encoded digit is refused
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/x%31.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>each other character that never needs encoding is refused: -
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/a%2Db")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>each other character that never needs encoding is refused: .
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/a%2eb")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>each other character that never needs encoding is refused: _
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/a%5fb")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>each other character that never needs encoding is refused: ~
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/a%7Eb")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an encoded letter under a context path is refused
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","alias.test","/app/%74est.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an encoded space is not refused
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/no%20such.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an encoded accented letter is not refused
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/caf%C3%A9.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>encoding in the query is not refused
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/test.html?u=%74%31")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

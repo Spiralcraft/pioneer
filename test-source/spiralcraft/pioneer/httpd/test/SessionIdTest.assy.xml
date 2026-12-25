@@ -1,0 +1,31 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd session ids
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <sequence>
+    <test:Assertion>
+      <name>session ids come from a secure random source
+      </name>
+      <subjectX>[@ht:SessionIdCheck].@sourceIsSecure()
+      </subjectX>
+      <testX>.==true
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>session ids keep their form and differ
+      </name>
+      <subjectX>[@ht:SessionIdCheck].@idsAreWellFormed(1000)
+      </subjectX>
+      <testX>.==true
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

@@ -27,7 +27,7 @@
       <subjectX>[@ht:RawClient].@head
           (false,47180,"GET","off.test","/%57EB-INF/private.html")
       </subjectX>
-      <testX>.startsWith("HTTP/1.1 403")
+      <testX>.startsWith("HTTP/1.1 400")
       </testX>
     </test:Assertion>
 
@@ -37,7 +37,7 @@
       <subjectX>[@ht:RawClient].@head
           (false,47180,"GET","off.test","/%57%45%42%2d%49%4E%46/private.html")
       </subjectX>
-      <testX>.startsWith("HTTP/1.1 403")
+      <testX>.startsWith("HTTP/1.1 400")
       </testX>
     </test:Assertion>
 
@@ -58,16 +58,6 @@
           (false,47180,"GET","off.test","/test.html%5")
       </subjectX>
       <testX>.startsWith("HTTP/1.1 400")
-      </testX>
-    </test:Assertion>
-
-    <test:Assertion>
-      <name>an encoded path elsewhere is served
-      </name>
-      <subjectX>[@ht:RawClient].@head
-          (false,47180,"GET","off.test","/%74est.html")
-      </subjectX>
-      <testX>.startsWith("HTTP/1.1 200")
       </testX>
     </test:Assertion>
 
@@ -97,7 +87,7 @@
       <subjectX>[@ht:RawClient].@head
           (false,47180,"GET","alias.test","/app/%57EB-INF/private.html")
       </subjectX>
-      <testX>.startsWith("HTTP/1.1 403")
+      <testX>.startsWith("HTTP/1.1 400")
       </testX>
     </test:Assertion>
   </sequence>
