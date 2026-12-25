@@ -113,6 +113,14 @@ public class SimpleHttpServiceContext
   private static final Pattern DOT_SEGMENT
     =Pattern.compile("/(\\.|%2[eE]){1,2}(/|$)");
 
+  /**
+   * The percent-encoded form of a letter, a digit or one of "-._~", none
+   *   of which ever needs encoding in a URI
+   */
+  private static final Pattern NEEDLESS_ENCODING
+    =Pattern.compile
+      ("%(3[0-9]|[46][1-9a-fA-F]|[57][0-9aA]|2[dDeE]|5[fF]|7[eE])");
+
   private File _docRootDir;
   private URI _docRootURI;
   
@@ -605,6 +613,16 @@ public class SimpleHttpServiceContext
     {
       // Filtering specific to end-client requests
       
+      if (request.getRequestURI().indexOf('%')>=0
+          && NEEDLESS_ENCODING.matcher(request.getRequestURI()).find()
+          )
+      {
+        // Filters and constraints compare the path as sent, and would
+        //   miss a name written this way
+        response.sendError(400);
+        return false;
+      }
+
       if (DOT_SEGMENT.matcher(request.getRequestURI()).find())
       {
         // Would name a file outside the document root, or in WEB-INF
