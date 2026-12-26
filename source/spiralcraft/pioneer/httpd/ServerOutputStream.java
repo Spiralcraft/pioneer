@@ -58,6 +58,7 @@ public class ServerOutputStream
   private DebugSettings debugSettings;
   private boolean _committed;
   private boolean _closeRequested;
+  private boolean _discardBody;
   private HttpServer server;
   
   public ServerOutputStream(HttpServerResponse resp,int initialBufferCapacity)
@@ -92,6 +93,7 @@ public class ServerOutputStream
     this._buffering=true;
     this._committed=false;
     this._closeRequested=false;
+    this._discardBody=false;
   }
 
   public void resetBuffer()
@@ -103,7 +105,17 @@ public class ServerOutputStream
     _buffer.clear();
     _prepared=false;
     _count=0;
+    _discardBody=false;
     
+  }
+
+  /**
+   * <p>Drop what is written from now on, for a reply which ends with its
+   *   headers. Holds until the buffer is reset or the next reply starts.
+   * </p>
+   */
+  void discardBody()
+  { _discardBody=true;
   }
   
   public void setChunking(boolean chunking)
@@ -168,6 +180,11 @@ public class ServerOutputStream
       { log.fine("Finished inserting headers");
       }
     }
+
+    if (_discardBody)
+    { return;
+    }
+
     if (!_buffering)
     {
       if (!_chunking)

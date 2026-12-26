@@ -927,6 +927,13 @@ public class HttpServerResponse
         }
       }
       _outputStream.write(EOL);
+      if ("HEAD".equals(_request.getMethod()))
+      {
+        // The reply ends here: a body, or the end of a chunked one, would be
+        //   read as the start of the next reply on this connection
+        _chunkStream=false;
+        _outputStream.discardBody();
+      }
       if (_chunkStream)
       { 
         _outputStream.flush();

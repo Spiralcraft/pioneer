@@ -110,6 +110,12 @@
                   </httpsOnly>
                   <servletMappings>
                     <httpd:ServletMapping>
+                      <servletName>body
+                      </servletName>
+                      <URLPattern>/body/*
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                    <httpd:ServletMapping>
                       <servletName>session
                       </servletName>
                       <URLPattern>/session/*
@@ -123,6 +129,12 @@
                     </httpd:ServletMapping>
                   </servletMappings>
                   <servletHolders>
+                    <httpd:ServletHolder>
+                      <servletName>body
+                      </servletName>
+                      <servletClass>spiralcraft.pioneer.httpd.test.BodyServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
                     <httpd:ServletHolder>
                       <servletName>session
                       </servletName>
@@ -207,6 +219,9 @@
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <ht:PathEncodingTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:HeadTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
       </scenarios>

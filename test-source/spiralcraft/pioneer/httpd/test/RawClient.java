@@ -64,6 +64,54 @@ public class RawClient
   }
 
   /**
+   * <p>What follows the headers of the reply, to the end of the connection.
+   * </p>
+   */
+  public static String body(int port,String method,String host,String path)
+    throws Exception
+  {
+    try (Socket socket=open(false,port))
+    {
+      send(socket,method,host,path,true);
+      InputStream in=socket.getInputStream();
+      readHead(in);
+      return new String(in.readAllBytes(),StandardCharsets.ISO_8859_1);
+    }
+  }
+
+  /**
+   * <p>The status line and headers which a GET of nextPath gets on the
+   *   connection that a HEAD of path was sent on just before.
+   * </p>
+   */
+  public static String headThenGet
+    (int port,String host,String path,String nextPath)
+    throws Exception
+  {
+    try (Socket socket=open(false,port))
+    {
+      send(socket,"HEAD",host,path,false);
+      readHead(socket.getInputStream());
+      send(socket,"GET",host,nextPath,true);
+      return readHead(socket.getInputStream());
+    }
+  }
+
+  private static void send
+    (Socket socket,String method,String host,String path,boolean close)
+    throws IOException
+  {
+    String request
+      =method+" "+path+" HTTP/1.1\r\n"
+      +"Host: "+host+"\r\n"
+      +(close?"Connection: close\r\n":"")
+      +"\r\n";
+    OutputStream out=socket.getOutputStream();
+    out.write(request.getBytes(StandardCharsets.ISO_8859_1));
+    out.flush();
+  }
+
+  /**
    * <p>The Set-Cookie line for the named cookie, or "" for none.
    * </p>
    */

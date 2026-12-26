@@ -1,0 +1,154 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd replies to HEAD
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>HEAD for a page without a length has nothing after the headers
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"HEAD","off.test","/body/")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>HEAD for a page with a length has nothing after the headers
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"HEAD","off.test","/body/?length")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>HEAD for a missing file has nothing after the headers
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"HEAD","off.test","/none.html")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>HEAD for a refused path has nothing after the headers
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"HEAD","off.test","/WEB-INF/private.html")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>HEAD for a file has nothing after the headers
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"HEAD","off.test","/test.html")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>GET after HEAD for a page without a length gets its own reply
+      </name>
+      <subjectX>[@ht:RawClient].@headThenGet
+          (47180,"off.test","/body/","/test.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>GET after HEAD for a page with a length gets its own reply
+      </name>
+      <subjectX>[@ht:RawClient].@headThenGet
+          (47180,"off.test","/body/?length","/test.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>GET after HEAD for a missing file gets its own reply
+      </name>
+      <subjectX>[@ht:RawClient].@headThenGet
+          (47180,"off.test","/none.html","/test.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>GET after HEAD for a file gets its own reply
+      </name>
+      <subjectX>[@ht:RawClient].@headThenGet
+          (47180,"off.test","/test.html","/test.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>HEAD gives the length that GET would
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"HEAD","off.test","/body/?length")
+      </subjectX>
+      <testX>.contains("Content-Length: 5")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>HEAD for a page that replaces its reply gives the new status
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"HEAD","off.test","/body/?replace")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 410")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>GET for a page without a length still has its body
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/body/")
+      </subjectX>
+      <testX>.equals("5\r\nbody\n\r\n0\r\n\r\n")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>GET for a page with a length still has its body
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/body/?length")
+      </subjectX>
+      <testX>.startsWith("body")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>GET for a missing file still has its page
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/none.html")
+      </subjectX>
+      <testX>.equals("")==false
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>
