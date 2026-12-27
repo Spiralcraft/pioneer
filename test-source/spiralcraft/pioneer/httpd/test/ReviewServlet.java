@@ -16,6 +16,7 @@ package spiralcraft.pioneer.httpd.test;
 
 import java.io.IOException;
 
+import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
@@ -26,6 +27,11 @@ import javax.servlet.http.HttpServletResponse;
  *   failed. Otherwise "?error" sends an error, "?throw" throws an exception,
  *   "?nested" includes another servlet and then sends an error, and "?size"
  *   gives the size of the response's buffer and then sets a smaller one.
+ * </p>
+ *
+ * <p>For DispatchPathTest.assy.xml, "?include=PATH" includes a path, in which
+ *   "+" is a space, and a request without any of these gives its URI and
+ *   query.
  * </p>
  */
 public class ReviewServlet
@@ -61,8 +67,22 @@ public class ReviewServlet
       response.setBufferSize(1000);
       response.getWriter().print("size: "+size);
     }
+    else if (query!=null && query.startsWith("include="))
+    {
+      RequestDispatcher dispatcher
+        =request.getRequestDispatcher
+          (query.substring("include=".length()).replace('+',' '));
+      if (dispatcher==null)
+      { response.getWriter().print("no dispatcher");
+      }
+      else
+      { dispatcher.include(request,response);
+      }
+    }
     else
-    { response.getWriter().print("included");
+    {
+      response.getWriter().print
+        ("reached "+request.getRequestURI()+(query!=null?"?"+query:"")+";");
     }
   }
 }

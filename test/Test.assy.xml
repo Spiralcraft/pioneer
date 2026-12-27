@@ -235,6 +235,92 @@
                 </httpd:MultiAliasHttpServiceContext>
               </context>
             </httpd:HostMapping>
+            <httpd:HostMapping>
+              <hostNames>dispatch.test
+              </hostNames>
+              <context>
+                <httpd:MultiAliasHttpServiceContext>
+                  <documentRoot>webroot
+                  </documentRoot>
+                  <servletMappings>
+                    <httpd:ServletMapping>
+                      <servletName>review
+                      </servletName>
+                      <URLPattern>/reports/*
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                    <httpd:ServletMapping>
+                      <servletName>review
+                      </servletName>
+                      <URLPattern>*.ext
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                    <httpd:ServletMapping>
+                      <servletName>review
+                      </servletName>
+                      <URLPattern>/
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                  </servletMappings>
+                  <servletHolders>
+                    <httpd:ServletHolder>
+                      <servletName>review
+                      </servletName>
+                      <servletClass>spiralcraft.pioneer.httpd.test.ReviewServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
+                  </servletHolders>
+                  <errorPages>
+                    <httpd:ErrorPage>
+                      <errorCode>410
+                      </errorCode>
+                      <location>/../404.html
+                      </location>
+                    </httpd:ErrorPage>
+                  </errorPages>
+                  <pathMappings>
+                    <httpd:PathMapping>
+                      <name>app
+                      </name>
+                      <context>
+                        <httpd:SimpleHttpServiceContext>
+                          <documentRoot>webroot
+                          </documentRoot>
+                          <servletMappings>
+                            <httpd:ServletMapping>
+                              <servletName>review
+                              </servletName>
+                              <URLPattern>/reports/*
+                              </URLPattern>
+                            </httpd:ServletMapping>
+                            <httpd:ServletMapping>
+                              <servletName>review
+                              </servletName>
+                              <URLPattern>*.ext
+                              </URLPattern>
+                            </httpd:ServletMapping>
+                            <httpd:ServletMapping>
+                              <servletName>review
+                              </servletName>
+                              <URLPattern>/
+                              </URLPattern>
+                            </httpd:ServletMapping>
+                          </servletMappings>
+                          <servletHolders>
+                            <httpd:ServletHolder>
+                              <servletName>review
+                              </servletName>
+                              <servletClass>spiralcraft.pioneer.httpd.test.ReviewServlet
+                              </servletClass>
+                            </httpd:ServletHolder>
+                          </servletHolders>
+                        </httpd:SimpleHttpServiceContext>
+                      </context>
+                    </httpd:PathMapping>
+                  </pathMappings>
+                </httpd:MultiAliasHttpServiceContext>
+              </context>
+            </httpd:HostMapping>
           </hostMappings>
         </httpd:MultiHostHttpServiceContext>
       </serviceContext>
@@ -275,6 +361,9 @@
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <ht:ReviewFixesTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:DispatchPathTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <nt:DomainKeyTest

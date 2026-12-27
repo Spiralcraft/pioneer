@@ -1,0 +1,254 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd paths of a request dispatcher
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>from a page to one beside it
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/garden/tools.html?include=header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("reached /garden/header.html;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>from a page mapped by its extension
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/garden/tools.ext?include=header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("reached /garden/header.html;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>from a servlet's own path
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/reports?include=header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("reached /header.html;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>from a servlet's folder
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/reports/?include=header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("reached /reports/header.html;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>from a path below a servlet
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/reports/2026/summary?include=header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("reached /reports/2026/header.html;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>up one folder
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/reports/2026/summary?include=../header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("reached /reports/header.html;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an absolute path
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/reports/2026/summary?include=/garden/header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("reached /garden/header.html;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a relative path out of the context is refused
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/reports/summary?include=../../header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("no dispatcher")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an absolute path out of the context is refused
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/reports/summary?include=/../header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("no dispatcher")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>from a page to one beside it in a context with a path
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/app/garden/tools.html?include=header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("reached /app/garden/header.html;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>from a page mapped by its extension in a context with a path
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/app/garden/tools.ext?include=header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("reached /app/garden/header.html;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>from a servlet's own path in a context with a path
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/app/reports?include=header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("reached /app/header.html;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>from a servlet's folder in a context with a path
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/app/reports/?include=header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("reached /app/reports/header.html;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>from a path below a servlet in a context with a path
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/app/reports/2026/summary?include=header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("reached /app/reports/2026/header.html;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>up one folder in a context with a path
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/app/reports/2026/summary?include=../header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("reached /app/reports/header.html;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an absolute path in a context with a path
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/app/reports/2026/summary?include=/garden/header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("reached /app/garden/header.html;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a relative path out of the context is refused in a context with a path
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/app/reports/summary?include=../../header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("no dispatcher")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an absolute path out of the context is refused in a context with a path
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/app/reports/summary?include=/../header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("no dispatcher")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>dots in an absolute path
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/reports/summary?include=/garden/./x/../header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("reached /garden/header.html;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>dots that end a path
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/reports/summary?include=/garden/x/..","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("reached /garden/;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a query is left as it is
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/reports/summary?include=header.html?title=a/../b","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("reached /reports/header.html?title=a/../b;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a name with a space
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/reports/summary?include=page+header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("reached /reports/page header.html;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>encoded dots out of the context are refused
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/reports/summary?include=/%2e%2E/header.html","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("no dispatcher")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an error page out of the context gives way to the built-in page
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/reports/?error","Host: dispatch.test|Connection: close")
+      </subjectX>
+      <testX>.contains("410-")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

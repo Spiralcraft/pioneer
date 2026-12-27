@@ -553,8 +553,16 @@ public class SimpleHttpServiceContext
         =(ServerRequestDispatcher) getRequestDispatcher(errorURI);
       try
       {
-        dispatcher.sendError(request,response,code,message,exception);
-        return;
+        if (dispatcher!=null)
+        {
+          dispatcher.sendError(request,response,code,message,exception);
+          return;
+        }
+        log.log
+          (Level.WARNING
+          ,"Error page location "+errorURI+" for status "+code
+            +" leads out of the context"
+          );
       }
       catch (ServletException x)
       { 
@@ -970,7 +978,8 @@ public class SimpleHttpServiceContext
   }
 
   /**
-   * Return a request dispatcher for the specified uri path
+   * Return a request dispatcher for the specified uri path, or null if its
+   *   ".." segments lead out of this context
    */
   @Override
   public RequestDispatcher getRequestDispatcher(String uriPath)
@@ -979,10 +988,57 @@ public class SimpleHttpServiceContext
     { log.fine("Getting dispatcher for "+uriPath);
     }
     
+    String resolved=resolveDotSegments(uriPath);
+    if (resolved==null)
+    { return null;
+    }
     return new ServerRequestDispatcher
       (this
-      ,_contextPath+uriPath
+      ,_contextPath+resolved
       );
+  }
+
+  /**
+   * <p>Resolve the "." and ".." segments of a path, plain or percent-encoded.
+   *   A query is left as it is.
+   * </p>
+   *
+   * @return null if the path leads above its root
+   */
+  private static String resolveDotSegments(String uriPath)
+  {
+    int query=uriPath.indexOf('?');
+    String path=query<0?uriPath:uriPath.substring(0,query);
+    boolean rooted=path.startsWith("/");
+    if (!rooted)
+    { path="/"+path;
+    }
+    if (!DOT_SEGMENT.matcher(path).find())
+    { return uriPath;
+    }
+
+    StringBuilder resolved=new StringBuilder();
+    String[] segments=path.substring(1).split("/",-1);
+    for (int i=0;i<segments.length;i++)
+    {
+      String segment=segments[i].replace("%2e",".").replace("%2E",".");
+      boolean up=segment.equals("..");
+      if (up)
+      {
+        if (resolved.length()==0)
+        { return null;
+        }
+        resolved.setLength(resolved.lastIndexOf("/"));
+      }
+      if (!up && !segment.equals("."))
+      { resolved.append('/').append(segments[i]);
+      }
+      else if (i==segments.length-1)
+      { resolved.append('/');
+      }
+    }
+    return resolved.substring(rooted?0:1)
+      +(query<0?"":uriPath.substring(query));
   }
   
   /**
