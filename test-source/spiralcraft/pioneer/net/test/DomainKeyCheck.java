@@ -18,6 +18,7 @@ import java.io.File;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketException;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -155,12 +156,17 @@ public class DomainKeyCheck
         (Collections.<SNIServerName>singletonList(new SNIHostName(requested)));
       params.setApplicationProtocols(new String[] {protocol});
       socket.setSSLParameters(params);
-      socket.startHandshake();
+      try
+      { socket.startHandshake();
+      }
+      catch (SSLHandshakeException | SocketException x)
+      {
+        // Refused. On Windows the server's close can abort the connection
+        //   before the alert is read, which is a SocketException
+        return "none";
+      }
       return ((X509Certificate) socket.getSession().getPeerCertificates()[0])
         .getSubjectX500Principal().getName();
-    }
-    catch (SSLHandshakeException x)
-    { return "none";
     }
   }
 
