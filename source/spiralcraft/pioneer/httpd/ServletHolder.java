@@ -290,7 +290,7 @@ public class ServletHolder
     }    
 
     String last=(String) request.getAttribute(SERVLET_NAME_ATTRIBUTE);
-    request.setAttribute("SERVLET_NAME_ATTRIBUTE",_servletName);
+    request.setAttribute(SERVLET_NAME_ATTRIBUTE,_servletName);
     try
     { getServlet().service(request,response);
     }
@@ -318,7 +318,11 @@ public class ServletHolder
       throw x;
     }
     finally
-    { request.setAttribute("SERVLET_NAME_ATTRIBUTE",last);
+    {
+      // The outermost name stays, for an error page, which runs after this
+      if (last!=null)
+      { request.setAttribute(SERVLET_NAME_ATTRIBUTE,last);
+      }
     }
   }
 

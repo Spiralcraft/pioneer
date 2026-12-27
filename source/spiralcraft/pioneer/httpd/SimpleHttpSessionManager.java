@@ -432,7 +432,10 @@ public class SimpleHttpSessionManager
         synchronized (_sessionLock)
         { 
           Session session= _sessions.get(it.next());
-          session.invalidate();
+          // May have been invalidated since the lock was let go
+          if (session!=null)
+          { session.invalidate();
+          }
         }
       }
     }

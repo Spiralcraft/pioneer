@@ -40,6 +40,8 @@ public class ServerOutputStream
   private static final ClassLog log
     =ClassLog.getInstance(ServerOutputStream.class);
 
+  private static final int DEFAULT_BUFFER_SIZE=128*1024;
+
   public final static byte[] END_CHUNK="0\r\n\r\n".getBytes();
 
   private OutputStream _out;
@@ -54,7 +56,7 @@ public class ServerOutputStream
   private boolean _buffering=true;
   private int maxWriteSize=Integer.MAX_VALUE;
                                       
-  private int _bufferSize=128*1024;
+  private int _bufferSize=DEFAULT_BUFFER_SIZE;
   private DebugSettings debugSettings;
   private boolean _committed;
   private boolean _closeRequested;
@@ -87,6 +89,7 @@ public class ServerOutputStream
     this._out=socket.getOutputStream();
     this._chunking=false;
     this._buffer.clear();
+    this._bufferSize=DEFAULT_BUFFER_SIZE;
     this._chunkBuffer.clear();
     this._prepared=false;
     this._count=0;

@@ -1,0 +1,68 @@
+//
+// Copyright (c) 2026 Michael Toth
+// Spiralcraft Inc., All Rights Reserved
+//
+// This package is part of the Spiralcraft project and is licensed under
+// a multiple-license framework.
+//
+// You may not use this file except in compliance with the terms found in the
+// SPIRALCRAFT-LICENSE.txt file at the top of this distribution, or available
+// at http://www.spiralcraft.org/licensing/SPIRALCRAFT-LICENSE.txt.
+//
+// Unless otherwise agreed to in writing, this software is distributed on an
+// "AS IS" basis, WITHOUT WARRANTY OF ANY KIND, either express or implied.
+//
+package spiralcraft.pioneer.httpd.test;
+
+import java.io.IOException;
+
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+/**
+ * <p>For ReviewFixesTest.assy.xml. As an error page, names the servlet that
+ *   failed. Otherwise "?error" sends an error, "?throw" throws an exception,
+ *   "?nested" includes another servlet and then sends an error, and "?size"
+ *   gives the size of the response's buffer and then sets a smaller one.
+ * </p>
+ */
+public class ReviewServlet
+  extends HttpServlet
+{
+  private static final long serialVersionUID=1L;
+
+  @Override
+  protected void service
+    (HttpServletRequest request,HttpServletResponse response)
+    throws ServletException,IOException
+  {
+    String query=request.getQueryString();
+    if (request.getAttribute("javax.servlet.error.status_code")!=null)
+    {
+      response.getWriter().print
+        ("failed: "+request.getAttribute("javax.servlet.error.servlet_name"));
+    }
+    else if ("error".equals(query))
+    { response.sendError(410);
+    }
+    else if ("throw".equals(query))
+    { throw new ServletException("Thrown for the test");
+    }
+    else if ("nested".equals(query))
+    {
+      request.getRequestDispatcher("/other/").include(request,response);
+      response.sendError(410);
+    }
+    else if ("size".equals(query))
+    {
+      int size=response.getBufferSize();
+      response.setBufferSize(1000);
+      response.getWriter().print("size: "+size);
+    }
+    else
+    { response.getWriter().print("included");
+    }
+  }
+}

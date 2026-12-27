@@ -112,6 +112,18 @@
                   </httpsOnly>
                   <servletMappings>
                     <httpd:ServletMapping>
+                      <servletName>review
+                      </servletName>
+                      <URLPattern>/review/*
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                    <httpd:ServletMapping>
+                      <servletName>other
+                      </servletName>
+                      <URLPattern>/other/*
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                    <httpd:ServletMapping>
                       <servletName>body
                       </servletName>
                       <URLPattern>/body/*
@@ -131,6 +143,18 @@
                     </httpd:ServletMapping>
                   </servletMappings>
                   <servletHolders>
+                    <httpd:ServletHolder>
+                      <servletName>review
+                      </servletName>
+                      <servletClass>spiralcraft.pioneer.httpd.test.ReviewServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
+                    <httpd:ServletHolder>
+                      <servletName>other
+                      </servletName>
+                      <servletClass>spiralcraft.pioneer.httpd.test.ReviewServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
                     <httpd:ServletHolder>
                       <servletName>body
                       </servletName>
@@ -155,6 +179,18 @@
                       <errorCode>404
                       </errorCode>
                       <location>/404.html
+                      </location>
+                    </httpd:ErrorPage>
+                    <httpd:ErrorPage>
+                      <errorCode>410
+                      </errorCode>
+                      <location>/other/
+                      </location>
+                    </httpd:ErrorPage>
+                    <httpd:ErrorPage>
+                      <errorCode>500
+                      </errorCode>
+                      <location>/other/
                       </location>
                     </httpd:ErrorPage>
                   </errorPages>
@@ -236,6 +272,9 @@
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <ht:HeadLimitTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:ReviewFixesTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <nt:DomainKeyTest

@@ -1,0 +1,74 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd small fixes from a review
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>an error page is told which servlet sent the error
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/review/?error","Host: off.test|Connection: close")
+      </subjectX>
+      <testX>.contains("failed: review")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an error page is told which servlet threw an exception
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/review/?throw","Host: off.test|Connection: close")
+      </subjectX>
+      <testX>.contains("failed: review")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an error page is told of the servlet that failed, not of one it included
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/review/?nested","Host: off.test|Connection: close")
+      </subjectX>
+      <testX>.contains("failed: review")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a buffer size does not last to the next request on the connection
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/review/?size","Host: off.test||GET /review/?size HTTP/1.1|Host: off.test|Connection: close")
+      </subjectX>
+      <testX>.contains("size: 1000")==false
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a buffer size does not last to the next connection
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/review/?size","Host: off.test|Connection: close")
+      </subjectX>
+      <testX>.contains("size: 131072")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the session reaper passes over a session that is gone
+      </name>
+      <subjectX>[@ht:SessionReaperCheck].@pass
+          ()
+      </subjectX>
+      <testX>.equals("ok")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>
