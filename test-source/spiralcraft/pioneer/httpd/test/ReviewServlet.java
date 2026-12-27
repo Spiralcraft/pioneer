@@ -14,6 +14,7 @@
 //
 package spiralcraft.pioneer.httpd.test;
 
+import java.io.File;
 import java.io.IOException;
 
 import javax.servlet.RequestDispatcher;
@@ -32,6 +33,10 @@ import javax.servlet.http.HttpServletResponse;
  * <p>For DispatchPathTest.assy.xml, "?include=PATH" includes a path, in which
  *   "+" is a space, and a request without any of these gives its URI and
  *   query.
+ * </p>
+ *
+ * <p>For EscapedPathTest.assy.xml, "?real=PATH" tells whether the context
+ *   gives a file for a path, and the file's name.
  * </p>
  */
 public class ReviewServlet
@@ -78,6 +83,16 @@ public class ReviewServlet
       else
       { dispatcher.include(request,response);
       }
+    }
+    else if (query!=null && query.startsWith("real="))
+    {
+      String realPath
+        =getServletContext().getRealPath(query.substring("real=".length()));
+      response.getWriter().print
+        (realPath==null
+        ?"no file;"
+        :"file "+new File(realPath).getName()+";"
+        );
     }
     else
     {

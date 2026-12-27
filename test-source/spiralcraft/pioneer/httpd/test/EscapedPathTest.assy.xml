@@ -1,0 +1,144 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd escapes in a path to a file
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>a plain path gives a file
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/?real=/guarded/page.webui")
+      </subjectX>
+      <testX>.contains("file page.webui;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an encoded slash gives no file
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/?real=/guarded%2Fpage.webui")
+      </subjectX>
+      <testX>.contains("no file;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an encoded slash in lower case gives no file
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/?real=/guarded%2fpage.webui")
+      </subjectX>
+      <testX>.contains("no file;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an encoded NUL gives no file
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/?real=/page%00.webui")
+      </subjectX>
+      <testX>.contains("no file;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an encoded space gives a file
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/?real=/open%20page.webui")
+      </subjectX>
+      <testX>.contains("file open page.webui;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an encoded percent sign before 2F gives a file
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/?real=/a%252Fb.html")
+      </subjectX>
+      <testX>.contains("file a%2Fb.html;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a page is behind the filter of its folder
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","ui.test","/guarded/page.webui")
+      </subjectX>
+      <testX>.contains("/signin")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an encoded slash does not get the page past the filter
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","ui.test","/guarded%2Fpage.webui")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor one in lower case
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","ui.test","/guarded%2fpage.webui")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor the page's address without its extension
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","ui.test","/guarded%2Fpage")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an encoded space is not refused, only not found
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","ui.test","/no%20such.webui")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an encoded slash in the query is left alone
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","ui.test","/test.html?u=a%2Fb")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a servlet with a mapping of its own still gets an encoded slash
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/a%2Fb")
+      </subjectX>
+      <testX>.contains("reached /review/a%2Fb;")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

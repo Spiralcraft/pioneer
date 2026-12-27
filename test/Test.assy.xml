@@ -102,6 +102,32 @@
               </context>
             </httpd:HostMapping>
             <httpd:HostMapping>
+              <hostNames>ui.test
+              </hostNames>
+              <context>
+                <httpd:SimpleHttpServiceContext>
+                  <documentRoot>webroot
+                  </documentRoot>
+                  <servletMappings>
+                    <httpd:ServletMapping>
+                      <servletName>ui
+                      </servletName>
+                      <URLPattern>/
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                  </servletMappings>
+                  <servletHolders>
+                    <httpd:ServletHolder>
+                      <servletName>ui
+                      </servletName>
+                      <servletClass>spiralcraft.servlet.webui.UIServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
+                  </servletHolders>
+                </httpd:SimpleHttpServiceContext>
+              </context>
+            </httpd:HostMapping>
+            <httpd:HostMapping>
               <hostNames>off.test
               </hostNames>
               <context>
@@ -364,6 +390,9 @@
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <ht:DispatchPathTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:EscapedPathTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <nt:DomainKeyTest

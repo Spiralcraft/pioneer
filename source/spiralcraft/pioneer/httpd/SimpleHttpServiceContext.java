@@ -121,6 +121,13 @@ public class SimpleHttpServiceContext
     =Pattern.compile
       ("%(3[0-9]|[46][1-9a-fA-F]|[57][0-9aA]|2[dDeE]|5[fF]|7[eE])");
 
+  /**
+   * The escapes of characters which no file name can hold, "/" and NUL.
+   *   Decoded, the first would turn a name into a folder and a name, which
+   *   filters and constraints, comparing the path as sent, do not see.
+   */
+  private static final String[] UNTRANSLATABLE_ESCAPES={"2F","00"};
+
   private File _docRootDir;
   private URI _docRootURI;
   
@@ -1271,7 +1278,8 @@ public class SimpleHttpServiceContext
 	/**
 	 * Return the physical path that corresponds to
 	 *   a server path. The specified path parameter is always interpreted as
-	 *   relative to this context
+	 *   relative to this context, as sent, with its escapes. Null if it names
+	 *   no file that could be in this context.
 	 */
 	@Override
   public String getRealPath(String rawUri)
@@ -1294,6 +1302,13 @@ public class SimpleHttpServiceContext
     if (uri==null)
     { 
       log.log(Level.WARNING,"Undecodable URI "+rawUri);
+      return null;
+    }
+    if (URIUtil.hasEscape(rawUri,UNTRANSLATABLE_ESCAPES))
+    {
+      if (debugSettings.getDebugAPI())
+      { log.fine("getRealPath("+rawUri+") names no file and returned null");
+      }
       return null;
     }
     if (uri.length()>0 && uri.charAt(0)=='/')
