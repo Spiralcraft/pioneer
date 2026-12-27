@@ -1,0 +1,124 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd limits on a request head
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml. The limit is 65536 bytes -->
+  <sequence>
+    <test:Assertion>
+      <name>many headers over the limit are refused
+      </name>
+      <subjectX>[@ht:RawClient].@unendedHeadOf
+          (47180,65537,false)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 431 REQUEST HEADER FIELDS TOO LARGE")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>one long header over the limit is refused
+      </name>
+      <subjectX>[@ht:RawClient].@unendedHeadOf
+          (47180,65537,true)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 431")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a request line over the limit gets no reply
+      </name>
+      <subjectX>[@ht:RawClient].@requestLineOf
+          (47180,65537)
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>many headers just within the limit are served
+      </name>
+      <subjectX>[@ht:RawClient].@headOf
+          (47180,65536,false)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>one long header just within the limit is served
+      </name>
+      <subjectX>[@ht:RawClient].@headOf
+          (47180,65536,true)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the limit is for each request on a connection
+      </name>
+      <subjectX>[@ht:RawClient].@twoHeadsOf
+          (47180,40000)
+      </subjectX>
+      <testX>.==2
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a body over the limit is read
+      </name>
+      <subjectX>[@ht:RawClient].@post
+          (47180,"off.test","/body/?read",100000)
+      </subjectX>
+      <testX>.contains("read 100000")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a head that comes in time is read
+      </name>
+      <subjectX>[@ht:HeadInputCheck].@line
+          (0,1)
+      </subjectX>
+      <testX>.equals("GET / HTTP/1.1")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a head that comes too slowly is given up
+      </name>
+      <subjectX>[@ht:HeadInputCheck].@line
+          (0,200)
+      </subjectX>
+      <testX>.equals("too long")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the wait for the first byte does not count
+      </name>
+      <subjectX>[@ht:HeadInputCheck].@line
+          (1500,1)
+      </subjectX>
+      <testX>.equals("GET / HTTP/1.1")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a body may come slowly
+      </name>
+      <subjectX>[@ht:HeadInputCheck].@body
+          (500)
+      </subjectX>
+      <testX>.equals("body")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

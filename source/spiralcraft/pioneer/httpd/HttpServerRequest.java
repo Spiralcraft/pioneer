@@ -80,6 +80,16 @@ public class HttpServerRequest
   private static final String SECURE_SESSION_TAG_ATTRIBUTE_NAME
     ="spiralcraft.httpd.secureSessionTag";
   private static final int MAX_DRAIN_BYTES=1024*64;
+
+  /**
+   * The most that a request line and its headers may take together
+   */
+  private static final int MAX_HEAD_BYTES=1024*64;
+
+  /**
+   * The time a request line and its headers may take, from the first byte
+   */
+  private static final int MAX_HEAD_MS=20000;
   
   private HttpServerResponse _response;
   private HttpSession _session;
@@ -212,6 +222,7 @@ public class HttpServerRequest
     
     
     
+    _inputStream.startHead(MAX_HEAD_BYTES,MAX_HEAD_MS);
     _requestLine=_inputStream.readAsciiLine();
     
     if (_requestLine!=null)
@@ -220,6 +231,11 @@ public class HttpServerRequest
       _started=true;
       _startTime=Clock.instance().approxTimeMillis();
       server.requestStarted();
+      if (_inputStream.isHeadTooLarge())
+      {
+        throw new IOException
+          ("Request line is over "+MAX_HEAD_BYTES+" bytes");
+      }
       try
       { parseRequest();
       }
@@ -844,18 +860,29 @@ public class HttpServerRequest
      while(true)
      {
        line=_inputStream.readAsciiLine();
+       if (_inputStream.isHeadTooLarge())
+       {
+         _log.log
+           (Level.INFO
+           ,"Refused a request head of over "+MAX_HEAD_BYTES+" bytes from "
+             +_socket.getInetAddress().getHostAddress()
+           );
+         refuse(431,"Request head too large");
+         return;
+       }
        if (line==null || line.length()==0)
        { break;
        }
        else if (line.indexOf(':')<0)
        {
-         refuse("Bad header line");
+         refuse(400,"Bad header line");
          return;
        }
        else
        { parseHeader(line);
        }
      }
+    _inputStream.endHead();
     _inputStream.resetCount();
     
     
@@ -880,7 +907,7 @@ public class HttpServerRequest
 
     if (getHeader("Host")!=null && !parseHost())
     {
-      refuse("Bad Host");
+      refuse(400,"Bad Host");
       return;
     }
 
@@ -897,14 +924,14 @@ public class HttpServerRequest
    }
 
   /**
-   * <p>Answer a malformed request with 400, which closes the connection, and
-   *   keep it from the service context.
+   * <p>Answer a request which is not to be served with a status that closes
+   *   the connection, and keep it from the service context.
    * </p>
    */
-  private void refuse(String message)
+  private void refuse(int status,String message)
     throws IOException
   {
-    _response.sendError(400,message);
+    _response.sendError(status,message);
     _badRequest=true;
   }
 

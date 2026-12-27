@@ -1152,6 +1152,7 @@ public class HttpServerResponse
     }
     // Not in the servlet 2.4 constants
     _statusMap.put(SC_PERMANENT_REDIRECT,"PERMANENT REDIRECT");
+    _statusMap.put(431,"REQUEST HEADER FIELDS TOO LARGE");
   }
 
   static class Variable

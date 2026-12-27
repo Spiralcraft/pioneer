@@ -35,6 +35,10 @@ import spiralcraft.pioneer.httpd.ServerOutputStream;
  *   longer array in one call. After it, ",length" gives the length, ",small"
  *   writes a few bytes first, and ",unbuffered" turns off the buffer.
  * </p>
+ *
+ * <p>For HeadLimitTest.assy.xml, "?read" reads the body of the request and
+ *   writes its length.
+ * </p>
  */
 public class BodyServlet
   extends HttpServlet
@@ -73,6 +77,11 @@ public class BodyServlet
     {
       writeBlock(response,query.substring("block=".length()).split(","));
       return;
+    }
+    if ("read".equals(query))
+    {
+      int length=request.getInputStream().readAllBytes().length;
+      body=("read "+length).getBytes();
     }
     if ("length".equals(request.getQueryString()))
     { response.setContentLength(body.length);

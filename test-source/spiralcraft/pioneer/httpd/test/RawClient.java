@@ -89,19 +89,12 @@ public class RawClient
   public static String reply(int port,String path,String headerLines)
     throws Exception
   {
-    try (Socket socket=open(false,port))
-    {
-      OutputStream out=socket.getOutputStream();
-      String request
-        ="GET "+path+" HTTP/1.1\r\n"
-        +headerLines.replace("|","\r\n")+"\r\n"
-        +"\r\n";
-      out.write(request.getBytes(StandardCharsets.ISO_8859_1));
-      out.flush();
-      return new String
-        (socket.getInputStream().readAllBytes(),StandardCharsets.ISO_8859_1)
-        .replace("\r\n","\n");
-    }
+    return exchange
+      (port
+      ,"GET "+path+" HTTP/1.1\r\n"
+      +headerLines.replace("|","\r\n")+"\r\n"
+      +"\r\n"
+      );
   }
 
   /**
@@ -122,6 +115,106 @@ public class RawClient
          +"GET "+nextPath+" HTTP/1.1|Host: "+host+"|Connection: close"
         );
     return both.substring(both.indexOf("HTTP/1.1",1));
+  }
+
+  /**
+   * <p>The whole reply to a GET of a page with a head of just this size, from
+   *   the request line to the empty line, padded with one long header or with
+   *   many short ones.
+   * </p>
+   */
+  public static String headOf(int port,int size,boolean oneLine)
+    throws Exception
+  { return exchange(port,pad(HEAD_START,size-2,oneLine)+"\r\n");
+  }
+
+  /**
+   * <p>The whole reply to a head which ends with the header line that takes it
+   *   to this size. The server is to refuse it there, with nothing left
+   *   unread, since that could reset the connection before the reply is read.
+   * </p>
+   */
+  public static String unendedHeadOf(int port,int size,boolean oneLine)
+    throws Exception
+  { return exchange(port,pad(HEAD_START,size,oneLine));
+  }
+
+  /**
+   * <p>The whole reply to a request line of this size, with nothing after it.
+   * </p>
+   */
+  public static String requestLineOf(int port,int size)
+    throws Exception
+  {
+    String start="GET /test.html?";
+    String end=" HTTP/1.1\r\n";
+    return exchange
+      (port,start+"a".repeat(size-start.length()-end.length())+end);
+  }
+
+  /**
+   * <p>How many of two requests on one connection, each with a head of this
+   *   size, are answered with 200.
+   * </p>
+   */
+  public static int twoHeadsOf(int port,int size)
+    throws Exception
+  {
+    String open=HEAD_START.replace("Connection: close\r\n","");
+    String replies
+      =exchange
+        (port
+        ,pad(open,size-2,false)+"\r\n"+pad(HEAD_START,size-2,false)+"\r\n"
+        );
+    return replies.split("HTTP/1.1 200",-1).length-1;
+  }
+
+  /**
+   * <p>The whole reply to a POST with a body of this size.
+   * </p>
+   */
+  public static String post(int port,String host,String path,int size)
+    throws Exception
+  {
+    return exchange
+      (port
+      ,"POST "+path+" HTTP/1.1\r\n"
+      +"Host: "+host+"\r\n"
+      +"Connection: close\r\n"
+      +"Content-Length: "+size+"\r\n"
+      +"\r\n"
+      +"a".repeat(size)
+      );
+  }
+
+  private static final String HEAD_START
+    ="GET /test.html HTTP/1.1\r\nHost: off.test\r\nConnection: close\r\n";
+
+  private static String pad(String start,int size,boolean oneLine)
+  {
+    StringBuilder head=new StringBuilder(start);
+    while (head.length()<size)
+    {
+      int left=size-head.length();
+      // Leaves enough for one more line, or nothing
+      int line=oneLine || left<128?left:64;
+      head.append("X-Fill: ").append("a".repeat(line-10)).append("\r\n");
+    }
+    return head.toString();
+  }
+
+  private static String exchange(int port,String request)
+    throws Exception
+  {
+    try (Socket socket=open(false,port))
+    {
+      OutputStream out=socket.getOutputStream();
+      out.write(request.getBytes(StandardCharsets.ISO_8859_1));
+      out.flush();
+      return new String
+        (socket.getInputStream().readAllBytes(),StandardCharsets.ISO_8859_1)
+        .replace("\r\n","\n");
+    }
   }
 
   /**
