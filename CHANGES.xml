@@ -13,6 +13,19 @@
     
     <details>
     
+      <scm:Change>
+        <revision>-dev35
+        </revision>
+
+        <notes>
+          <scm:Note>Fix large response write faulure potential
+          </scm:Note>
+        </notes>
+                
+        <path>source/spiralcraft/pioneer/httpd/ServerOutputStream.java
+        </path>
+        
+      </scm:Change>
 
       <scm:Change>
         <revision>-dev35
