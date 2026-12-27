@@ -224,6 +224,9 @@
         <ht:HeadTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
+        <nt:DomainKeyTest
+          xmlns:nt="class:/spiralcraft/pioneer/net/test/"
+        />
       </scenarios>
     </task:Sequence>
   </chain>

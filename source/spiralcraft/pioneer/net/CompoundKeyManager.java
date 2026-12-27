@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Function;
 
 import javax.net.ssl.X509ExtendedKeyManager;
@@ -26,7 +27,7 @@ import javax.net.ssl.SSLSocket;
 
 /**
  * A KeyManager that supports multiple independently managed SSL destinations keyed 
- *   off the SNI.
+ *   off the SNI. Domain names match without regard to case.
  * 
  * Each destination can have its own certificate manager and/or keystore/alias
  *   combo that provides a cert with a CN and optionally any number of SANs.
@@ -64,8 +65,9 @@ public class CompoundKeyManager
         if (logLevel.isFine())
         { log.fine("Added keyset for domain ["+domain+"] "+kms);
         }
-        domainMap.put(domain, kms);
-        domainPrefixMap.put(domain, prefix);
+        String key=toKey(domain);
+        domainMap.put(key, kms);
+        domainPrefixMap.put(key, prefix);
       }
     }
     else
@@ -81,6 +83,13 @@ public class CompoundKeyManager
     prefixKeyMap.put(prefix, kms);
   }
 
+  /**
+   * The form in which a domain name is mapped and looked up
+   */
+  private static String toKey(String domain)
+  { return domain.toLowerCase(Locale.ROOT);
+  }
+
   private String getRequestedServerName(Socket socket)
   { 
     List<SNIServerName> rnl = 
@@ -90,7 +99,7 @@ public class CompoundKeyManager
     { return null;
     }  
     SNIServerName sn = rnl.get(0);
-    String ret=((SNIHostName) sn).getAsciiName();
+    String ret=toKey(((SNIHostName) sn).getAsciiName());
     if (logLevel.isFine())
     { log.fine("RequestedServerName is ["+ret+"]");
     }
@@ -107,7 +116,7 @@ public class CompoundKeyManager
     }
     
     SNIServerName sn=rnl.get(0);
-    String ret=((SNIHostName) sn).getAsciiName();
+    String ret=toKey(((SNIHostName) sn).getAsciiName());
     if (logLevel.isFine())
     { log.fine("RequestedServerName is ["+ret+"]");
     }

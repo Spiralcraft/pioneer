@@ -1,0 +1,58 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:nt="class:/spiralcraft/pioneer/net/test/"
+  >
+  <name>spiralcraft.pioneer.net the TLS key of a domain
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <sequence>
+    <test:Assertion>
+      <name>a domain configured with capitals answers its lowercase name
+      </name>
+      <subjectX>[@nt:DomainKeyCheck].@subject("Site.Test","site.test",true)
+      </subjectX>
+      <testX>.=="CN=localhost"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a domain configured in lowercase answers its name in capitals
+      </name>
+      <subjectX>[@nt:DomainKeyCheck].@subject("site.test","SITE.TEST",true)
+      </subjectX>
+      <testX>.=="CN=localhost"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a domain configured with capitals answers its ACME challenge
+      </name>
+      <subjectX>[@nt:DomainKeyCheck].@challengeSubject("Site.Test","site.test")
+      </subjectX>
+      <testX>.=="CN=other"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>another name gets the default key
+      </name>
+      <subjectX>[@nt:DomainKeyCheck].@subject("Site.Test","another.test",true)
+      </subjectX>
+      <testX>.=="CN=other"
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>another name gets no key when there is no default
+      </name>
+      <subjectX>[@nt:DomainKeyCheck].@subject("Site.Test","another.test",false)
+      </subjectX>
+      <testX>.=="none"
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>
