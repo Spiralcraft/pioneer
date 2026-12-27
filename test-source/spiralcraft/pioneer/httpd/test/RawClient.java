@@ -80,6 +80,76 @@ public class RawClient
   }
 
   /**
+   * <p>Whether a GET of BodyServlet's "?block=START,LEN" gives that part of
+   *   its array and nothing else, with ",small" after the few bytes written
+   *   before it: "ok", or what is wrong.
+   * </p>
+   */
+  public static String block
+    (boolean tls,int port,String host,int start,int len,String option)
+    throws Exception
+  {
+    String expected
+      =(option.equals("small")?BodyServlet.SMALL:"")
+      +new String(BodyServlet.block(start,len),StandardCharsets.ISO_8859_1);
+    try (Socket socket=open(tls,port))
+    {
+      send
+        (socket
+        ,"GET"
+        ,host
+        ,"/body/?block="+start+","+len+(option.isEmpty()?"":","+option)
+        ,true
+        );
+      InputStream in=socket.getInputStream();
+      boolean chunked=readHead(in).contains("Transfer-Encoding: chunked");
+      if (chunked==option.equals("length"))
+      { return "chunked: "+chunked;
+      }
+      String body
+        =new String(in.readAllBytes(),StandardCharsets.ISO_8859_1);
+      if (chunked)
+      {
+        body=dechunk(body);
+        if (body==null)
+        { return "bad chunks";
+        }
+      }
+      return body.equals(expected)
+        ?"ok"
+        :"wrong body, "+body.length()+" of "+expected.length()+" bytes";
+    }
+  }
+
+  /**
+   * <p>The content of a chunked body, or null if it is not made of whole
+   *   chunks up to an end chunk, with nothing after it.
+   * </p>
+   */
+  private static String dechunk(String body)
+  {
+    StringBuilder content=new StringBuilder();
+    int pos=0;
+    while (true)
+    {
+      int eol=body.indexOf("\r\n",pos);
+      if (eol<0 || !body.substring(pos,eol).matches("[0-9a-f]{1,7}"))
+      { return null;
+      }
+      int len=Integer.parseInt(body.substring(pos,eol),16);
+      int end=eol+2+len;
+      if (!body.startsWith("\r\n",end))
+      { return null;
+      }
+      if (len==0)
+      { return end+2==body.length()?content.toString():null;
+      }
+      content.append(body,eol+2,end);
+      pos=end+2;
+    }
+  }
+
+  /**
    * <p>The status line and headers which a GET of nextPath gets on the
    *   connection that a HEAD of path was sent on just before.
    * </p>

@@ -207,7 +207,7 @@ public class ServerOutputStream
             );
         _chunkBuffer.append(sizeBytes);
         _chunkBuffer.append(CRLF);
-        _chunkBuffer.append(data);
+        _chunkBuffer.append(data,start,len);
         _chunkBuffer.append(CRLF);
         writeToClient(_chunkBuffer.toByteArray());
       }
@@ -225,7 +225,12 @@ public class ServerOutputStream
           if (_buffer.length()>0)
           { flush();
           }
-          writeToClient(data,start,len);
+          if (_chunking)
+          { writeChunk(data,start,len);
+          }
+          else
+          { writeToClient(data,start,len);
+          }
         }
         else if (len+_buffer.length()>_bufferSize)
         { 
@@ -407,6 +412,20 @@ public class ServerOutputStream
   }
 
   
+  /**
+   * <p>Write one chunk of a chunked reply straight from the caller's array,
+   *   without a copy, for data longer than the buffer. A length of 0 would
+   *   end the reply.
+   * </p>
+   */
+  private void writeChunk(byte[] data,int start,int len)
+    throws IOException
+  {
+    writeToClient(StringUtil.asciiBytes(Integer.toString(len,16)+"\r\n"));
+    writeToClient(data,start,len);
+    writeToClient(CRLF);
+  }
+
   private void writeToClient(byte[] bytes)
     throws IOException
   { writeToClient(bytes,0,bytes.length);
@@ -420,7 +439,7 @@ public class ServerOutputStream
     // Write output in [maxWriteSize] blocks
     int pos=0;
     int count=1;
-    while (start+pos<len)
+    while (pos<len)
     {
       int writeLen=Math.min(maxWriteSize, len-pos);
       if (debugSettings.getDebugProtocol())

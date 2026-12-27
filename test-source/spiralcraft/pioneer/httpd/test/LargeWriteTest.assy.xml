@@ -1,0 +1,94 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd writes longer than the buffer
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>A large write without a length is a whole chunk
+      </name>
+      <subjectX>[@ht:RawClient].@block
+          (false,47180,"off.test",0,200000,"")
+      </subjectX>
+      <testX>.equals("ok")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>A large write without a length is a whole chunk over TLS
+      </name>
+      <subjectX>[@ht:RawClient].@block
+          (true,47443,"off.test",0,200000,"")
+      </subjectX>
+      <testX>.equals("ok")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>A large write with a length keeps its end, from an offset
+      </name>
+      <subjectX>[@ht:RawClient].@block
+          (false,47180,"off.test",200000,200000,"length")
+      </subjectX>
+      <testX>.equals("ok")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>A large write with a length keeps its end, from an offset over TLS
+      </name>
+      <subjectX>[@ht:RawClient].@block
+          (true,47443,"off.test",100000,300000,"length")
+      </subjectX>
+      <testX>.equals("ok")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>A large write without a length is a whole chunk, from an offset
+      </name>
+      <subjectX>[@ht:RawClient].@block
+          (false,47180,"off.test",200000,200000,"")
+      </subjectX>
+      <testX>.equals("ok")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>A small write and a large one after it come in order
+      </name>
+      <subjectX>[@ht:RawClient].@block
+          (false,47180,"off.test",0,200000,"small")
+      </subjectX>
+      <testX>.equals("ok")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>An unbuffered write without a length sends only its part
+      </name>
+      <subjectX>[@ht:RawClient].@block
+          (false,47180,"off.test",5000,1000,"unbuffered")
+      </subjectX>
+      <testX>.equals("ok")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>A write of just the buffer's size is a whole chunk
+      </name>
+      <subjectX>[@ht:RawClient].@block
+          (false,47180,"off.test",0,131072,"")
+      </subjectX>
+      <testX>.equals("ok")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>
