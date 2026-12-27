@@ -80,6 +80,51 @@ public class RawClient
   }
 
   /**
+   * <p>The whole reply to a GET of path with just these header lines, which
+   *   are separated by "|" and sent as they are, to the end of the
+   *   connection. "Connection: close" is one of them, unless the server is
+   *   to close.
+   * </p>
+   */
+  public static String reply(int port,String path,String headerLines)
+    throws Exception
+  {
+    try (Socket socket=open(false,port))
+    {
+      OutputStream out=socket.getOutputStream();
+      String request
+        ="GET "+path+" HTTP/1.1\r\n"
+        +headerLines.replace("|","\r\n")+"\r\n"
+        +"\r\n";
+      out.write(request.getBytes(StandardCharsets.ISO_8859_1));
+      out.flush();
+      return new String
+        (socket.getInputStream().readAllBytes(),StandardCharsets.ISO_8859_1)
+        .replace("\r\n","\n");
+    }
+  }
+
+  /**
+   * <p>The status line and headers which a GET of nextPath gets on the
+   *   connection that a GET of path, by a client which accepts only JSON, was
+   *   sent on just before.
+   * </p>
+   */
+  public static String jsonThenGet
+    (int port,String host,String path,String nextPath)
+    throws Exception
+  {
+    String both
+      =reply
+        (port
+        ,path
+        ,"Host: "+host+"|Accept: application/json||"
+         +"GET "+nextPath+" HTTP/1.1|Host: "+host+"|Connection: close"
+        );
+    return both.substring(both.indexOf("HTTP/1.1",1));
+  }
+
+  /**
    * <p>Whether a GET of BodyServlet's "?block=START,LEN" gives that part of
    *   its array and nothing else, with ",small" after the few bytes written
    *   before it: "ok", or what is wrong.

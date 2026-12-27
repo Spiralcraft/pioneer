@@ -741,25 +741,68 @@ public class HttpServerRequest
    { return _socket.getPort();
    }
    
-  private void parseHost()
+  /**
+   * <p>Read the name and port of the server from the Host header, or from the
+   *   local address when there is none.
+   * </p>
+   *
+   * @return false if the header has a bad port
+   */
+  private boolean parseHost()
   { 
     String fullHost=getHeader("Host");
+    int port=_secure?443:80;
 
     if (fullHost==null)
-    { fullHost=_socket.getLocalAddress().getHostAddress();
+    {
+      String address=_socket.getLocalAddress().getHostAddress();
+      _host=address.indexOf(':')>=0?"["+address+"]":address;
+      _port=port;
+      return true;
     }
 
-    int colon=fullHost.indexOf(":");
-    if (colon>=0)
+    int colon=portColon(fullHost);
+    if (colon>=0 && colon<fullHost.length()-1)
     {
-      _host=fullHost.substring(0,colon);
-      _port=Integer.parseInt(fullHost.substring(colon+1));
+      port=parsePort(fullHost.substring(colon+1));
+      if (port<0)
+      { return false;
+      }
     }
-    else
+    _host=colon>=0?fullHost.substring(0,colon):fullHost;
+    _port=port;
+    return true;
+  }
+
+  /**
+   * <p>Where the colon before the port is in the value of a Host header, or
+   *   -1 if there is none. The colons inside an IPv6 address, which is in
+   *   brackets, are not it.
+   * </p>
+   */
+  static int portColon(String host)
+  { return host.indexOf(':',host.lastIndexOf(']')+1);
+  }
+
+  /**
+   * @return the port, or -1 if it is not made of up to 5 digits or is over
+   *   65535
+   */
+  private static int parsePort(String digits)
+  {
+    if (digits.length()>5)
+    { return -1;
+    }
+    int port=0;
+    for (int i=0;i<digits.length();i++)
     {
-      _host=fullHost;
-      _port=_secure?443:80;
+      char c=digits.charAt(i);
+      if (c<'0' || c>'9')
+      { return -1;
+      }
+      port=port*10+(c-'0');
     }
+    return port<=65535?port:-1;
   }
 
 
@@ -804,6 +847,11 @@ public class HttpServerRequest
        if (line==null || line.length()==0)
        { break;
        }
+       else if (line.indexOf(':')<0)
+       {
+         refuse("Bad header line");
+         return;
+       }
        else
        { parseHeader(line);
        }
@@ -830,6 +878,12 @@ public class HttpServerRequest
       return;
     }
 
+    if (getHeader("Host")!=null && !parseHost())
+    {
+      refuse("Bad Host");
+      return;
+    }
+
     if (contentLength>0)
     { 
       _apiInputStream
@@ -841,6 +895,18 @@ public class HttpServerRequest
     
     determineRemoteAddress();
    }
+
+  /**
+   * <p>Answer a malformed request with 400, which closes the connection, and
+   *   keep it from the service context.
+   * </p>
+   */
+  private void refuse(String message)
+    throws IOException
+  {
+    _response.sendError(400,message);
+    _badRequest=true;
+  }
 
    /**
     * <p>Determine the remote IP address if there is server-side proxying

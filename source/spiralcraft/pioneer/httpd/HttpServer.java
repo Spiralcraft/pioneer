@@ -384,7 +384,7 @@ public class HttpServer
 
   private String stripPort(String hostPort)
   {
-    int i=hostPort.indexOf(':');
+    int i=HttpServerRequest.portColon(hostPort);
     if (i>0)
     { return hostPort.substring(0,i);
     }

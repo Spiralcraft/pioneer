@@ -1,0 +1,134 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd malformed headers
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>a port that is not a number is refused, and the connection closed
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/test.html","Host: on.test:abc")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a port with too many digits is refused
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/test.html","Host: on.test:99999999999")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a port over 65535 is refused
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/test.html","Host: on.test:70000")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a negative port is refused
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/test.html","Host: on.test:-1")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a bad port is refused where the name is not used
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/test.html","Host: off.test:abc")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an IPv6 address without its closing bracket is refused
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/test.html","Host: [::1")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an empty port is the default
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/test.html","Host: on.test:|Connection: close")
+      </subjectX>
+      <testX>.contains("\nLocation: https://on.test:47443/test.html\n")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a good port is kept
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/test.html","Host: on.test:47180|Connection: close")
+      </subjectX>
+      <testX>.contains("\nLocation: https://on.test:47443/test.html\n")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a good port is kept where the name is not used
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/test.html","Host: off.test:47180|Connection: close")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an IPv6 address with a port finds its context
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/test.html","Host: [::1]:47180|Connection: close")
+      </subjectX>
+      <testX>.contains("\nLocation: https://[::1]:47443/test.html\n")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an IPv6 address without a port finds its context
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/test.html","Host: [::1]|Connection: close")
+      </subjectX>
+      <testX>.contains("\nLocation: https://[::1]:47443/test.html\n")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a header line without a colon is refused, and the connection closed
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/test.html","Host: off.test|bogus|X-Other: 1")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 400")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

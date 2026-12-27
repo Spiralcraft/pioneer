@@ -54,6 +54,8 @@
             <httpd:HostMapping>
               <hostNames>on.test
               </hostNames>
+              <hostNames>[::1]
+              </hostNames>
               <context>
                 <httpd:SimpleHttpServiceContext>
                   <documentRoot>webroot
@@ -225,6 +227,12 @@
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <ht:LargeWriteTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:BadHeaderTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:ErrorBodyTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <nt:DomainKeyTest

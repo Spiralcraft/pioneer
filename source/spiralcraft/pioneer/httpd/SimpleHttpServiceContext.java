@@ -483,6 +483,7 @@ public class SimpleHttpServiceContext
       { 
         response.setStatus(code);
         response.flushBuffer();
+        return;
       }
     }
     catch (Exception x)

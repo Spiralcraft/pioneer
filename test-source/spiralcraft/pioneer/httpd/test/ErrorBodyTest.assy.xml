@@ -1,0 +1,104 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd error pages and the Accept header
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>a missing file has its status for a client that takes no HTML
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/none.html","Host: off.test|Accept: application/json|Connection: close")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a missing file has no body for a client that takes no HTML
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/none.html","Host: off.test|Accept: application/json|Connection: close")
+      </subjectX>
+      <testX>.contains("body")==false
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a refused path has its status for a client that takes no HTML
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/WEB-INF/private.html","Host: off.test|Accept: application/json|Connection: close")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 403")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a refused path has no body for a client that takes no HTML
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/WEB-INF/private.html","Host: off.test|Accept: application/json|Connection: close")
+      </subjectX>
+      <testX>.contains("body")==false
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the next request on the connection gets its own reply
+      </name>
+      <subjectX>[@ht:RawClient].@jsonThenGet
+          (47180,"off.test","/none.html","/test.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a missing file has its page without an Accept header
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/none.html","Host: off.test|Connection: close")
+      </subjectX>
+      <testX>.contains("Custom 404 error page")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a missing file has its page for a client that takes HTML
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/none.html","Host: off.test|Accept: text/html|Connection: close")
+      </subjectX>
+      <testX>.contains("Custom 404 error page")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a missing file has its page for a client that takes anything
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/none.html","Host: off.test|Accept: */*|Connection: close")
+      </subjectX>
+      <testX>.contains("Custom 404 error page")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a refused path has its page for a client that takes HTML
+      </name>
+      <subjectX>[@ht:RawClient].@reply
+          (47180,"/WEB-INF/private.html","Host: off.test|Accept: text/html|Connection: close")
+      </subjectX>
+      <testX>.contains("403-FORBIDDEN")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

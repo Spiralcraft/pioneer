@@ -56,7 +56,7 @@ public class MultiHostHttpServiceContext
 
     if (host!=null)
     {
-      int portPos=host.indexOf(":");
+      int portPos=HttpServerRequest.portColon(host);
       if (portPos>=0)
       { host=host.substring(0,portPos);
       }
