@@ -14,6 +14,20 @@
     <details>
     
 
+      <scm:Change>
+        <revision>-dev35
+        </revision>
+
+        <notes>
+          <scm:Note>Lowercase domain names for SNI comparison
+          </scm:Note>
+        </notes>
+                
+        <path>source/spiralcraft/pioneer/net/CompoundKeyManager.java
+        </path>
+        
+      </scm:Change>
+
 
       <scm:Change>
         <revision>-dev35
