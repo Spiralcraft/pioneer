@@ -1,0 +1,74 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd filters of a folder, at the root and under a path
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>a page in a guarded folder of the root site is held
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","ui.test","/guarded/page.webui")
+      </subjectX>
+      <testX>.contains("/signin")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a page in a guarded folder of a site under a path is held
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","ui.test","/app/guarded/page.webui")
+      </subjectX>
+      <testX>.contains("/signin")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>any address in it is held
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","ui.test","/app/guarded/no-such.html")
+      </subjectX>
+      <testX>.contains("/signin")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a longer name beside the folder is not
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","ui.test","/app/guarded2/page.webui")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a page outside the folder is served in the root site
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","ui.test","/test.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a page outside the folder is served in the site under a path
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","ui.test","/app/test.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

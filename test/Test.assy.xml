@@ -105,7 +105,7 @@
               <hostNames>ui.test
               </hostNames>
               <context>
-                <httpd:SimpleHttpServiceContext>
+                <httpd:MultiAliasHttpServiceContext>
                   <documentRoot>webroot
                   </documentRoot>
                   <servletMappings>
@@ -124,7 +124,35 @@
                       </servletClass>
                     </httpd:ServletHolder>
                   </servletHolders>
-                </httpd:SimpleHttpServiceContext>
+                  <pathMappings>
+                    <httpd:PathMapping>
+                      <name>app
+                      </name>
+                      <context>
+                        <httpd:SimpleHttpServiceContext>
+                          <documentRoot>webroot
+                          </documentRoot>
+                          <servletMappings>
+                            <httpd:ServletMapping>
+                              <servletName>ui
+                              </servletName>
+                              <URLPattern>/
+                              </URLPattern>
+                            </httpd:ServletMapping>
+                          </servletMappings>
+                          <servletHolders>
+                            <httpd:ServletHolder>
+                              <servletName>ui
+                              </servletName>
+                              <servletClass>spiralcraft.servlet.webui.UIServlet
+                              </servletClass>
+                            </httpd:ServletHolder>
+                          </servletHolders>
+                        </httpd:SimpleHttpServiceContext>
+                      </context>
+                    </httpd:PathMapping>
+                  </pathMappings>
+                </httpd:MultiAliasHttpServiceContext>
               </context>
             </httpd:HostMapping>
             <httpd:HostMapping>
@@ -454,6 +482,9 @@
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <ht:PatternMatchTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:FolderFilterTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <nt:DomainKeyTest
