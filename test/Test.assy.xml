@@ -307,7 +307,7 @@
                     <httpd:ServletMapping>
                       <servletName>parameter
                       </servletName>
-                      <URLPattern>/parameter/*
+                      <URLPattern>/parameter
                       </URLPattern>
                     </httpd:ServletMapping>
                     <httpd:ServletMapping>
@@ -426,6 +426,119 @@
                     </httpd:PathMapping>
                   </pathMappings>
                 </httpd:MultiAliasHttpServiceContext>
+              </context>
+            </httpd:HostMapping>
+            <!-- For ServletMappingTest -->
+            <httpd:HostMapping>
+              <hostNames>mapping.test
+              </hostNames>
+              <context>
+                <httpd:SimpleHttpServiceContext>
+                  <documentRoot>webroot
+                  </documentRoot>
+                  <servletMappings>
+                    <httpd:ServletMapping>
+                      <servletName>below
+                      </servletName>
+                      <URLPattern>/a/*
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                    <httpd:ServletMapping>
+                      <servletName>exact
+                      </servletName>
+                      <URLPattern>/a
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                    <httpd:ServletMapping>
+                      <servletName>all
+                      </servletName>
+                      <URLPattern>/*
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                    <httpd:ServletMapping>
+                      <servletName>html
+                      </servletName>
+                      <URLPattern>*.html
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                    <httpd:ServletMapping>
+                      <servletName>plain
+                      </servletName>
+                      <URLPattern>plain
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                  </servletMappings>
+                  <servletHolders>
+                    <httpd:ServletHolder>
+                      <servletName>below
+                      </servletName>
+                      <servletClass>spiralcraft.pioneer.httpd.test.ReviewServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
+                    <httpd:ServletHolder>
+                      <servletName>exact
+                      </servletName>
+                      <servletClass>spiralcraft.pioneer.httpd.test.ReviewServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
+                    <httpd:ServletHolder>
+                      <servletName>all
+                      </servletName>
+                      <servletClass>spiralcraft.pioneer.httpd.test.ReviewServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
+                    <httpd:ServletHolder>
+                      <servletName>html
+                      </servletName>
+                      <servletClass>spiralcraft.pioneer.httpd.test.ReviewServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
+                    <httpd:ServletHolder>
+                      <servletName>plain
+                      </servletName>
+                      <servletClass>spiralcraft.pioneer.httpd.test.ReviewServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
+                  </servletHolders>
+                </httpd:SimpleHttpServiceContext>
+              </context>
+            </httpd:HostMapping>
+            <httpd:HostMapping>
+              <hostNames>mapping-exact.test
+              </hostNames>
+              <context>
+                <httpd:SimpleHttpServiceContext>
+                  <documentRoot>webroot
+                  </documentRoot>
+                  <servletMappings>
+                    <httpd:ServletMapping>
+                      <servletName>exact
+                      </servletName>
+                      <URLPattern>/a
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                    <httpd:ServletMapping>
+                      <servletName>html
+                      </servletName>
+                      <URLPattern>*.html
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                  </servletMappings>
+                  <servletHolders>
+                    <httpd:ServletHolder>
+                      <servletName>exact
+                      </servletName>
+                      <servletClass>spiralcraft.pioneer.httpd.test.ReviewServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
+                    <httpd:ServletHolder>
+                      <servletName>html
+                      </servletName>
+                      <servletClass>spiralcraft.pioneer.httpd.test.ReviewServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
+                  </servletHolders>
+                </httpd:SimpleHttpServiceContext>
               </context>
             </httpd:HostMapping>
             <!-- For the files RequestPathTest makes in out/names -->
@@ -858,6 +971,9 @@
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <ht:RequestPathTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:ServletMappingTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <nt:DomainKeyTest

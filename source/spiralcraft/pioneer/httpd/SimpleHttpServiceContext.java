@@ -127,6 +127,8 @@ public class SimpleHttpServiceContext
   private HashMap<String,ServletHolder> _servletMap=null;
   private HashMap<String,String> _suffixServletNameMap=null;
   private HashMap<String,String> _prefixServletNameMap=null;
+  private HashMap<String,String> _exactServletNameMap=null; // With the slash
+  private String _allPathsServletName=null; // Mapped to "/*"
   private ArrayList<FilterMapping> _filterMappings=null;
   private HashMap<String,FilterHolder> _filterMap=null;
   private ArrayList<ErrorPage> _errorPages=new ArrayList<ErrorPage>();
@@ -1542,6 +1544,16 @@ public class SimpleHttpServiceContext
     
     String servletName=null;
     String matchPath=request.getMatchPath(request.getContextPath());
+
+    // A servlet mapped to this path alone comes before any other
+    if (_exactServletNameMap!=null)
+    {
+      servletName=_exactServletNameMap.get(matchPath);
+      if (servletName!=null)
+      { return bindRequestToServletChain(request,servletName,matchPath);
+      }
+    }
+
     if (!matchPath.isEmpty())
     {
       Path path=new Path(matchPath,'/').trim();
@@ -1572,6 +1584,12 @@ public class SimpleHttpServiceContext
       }
     }
           
+
+    if (servletName==null && _allPathsServletName!=null)
+    {
+      // The whole path is the path info
+      return bindRequestToServletChain(request,_allPathsServletName,"");
+    }
 
     if (servletName==null)
     { 
@@ -2442,7 +2460,7 @@ public class SimpleHttpServiceContext
   }
   
   public void addFilterMapping(String name,String urlPattern)
-  { addFilterMapping(new FilterMapping(urlPattern,name,true,false,false,false));
+  { addFilterMapping(new FilterMapping(name,urlPattern,true,false,false,false));
   }
   
   public void addServlet(ServletHolder servletHolder)
@@ -2459,7 +2477,7 @@ public class SimpleHttpServiceContext
     if (_prefixServletNameMap==null)
     { _prefixServletNameMap=new HashMap<String,String>();
     }
-    setServletMapping(new PatternMapping(urlPattern,name));
+    setServletMapping(new PatternMapping(name,urlPattern));
     
   }
   
@@ -2487,6 +2505,9 @@ public class SimpleHttpServiceContext
       else if (pattern.equals("/"))
       {  _defaultServletName=mapping.getName();
       }
+      else if (pattern.equals("/*"))
+      { _allPathsServletName=mapping.getName();
+      }
       else if (pattern.startsWith("/")
                 && pattern.endsWith("/*")
                 )
@@ -2502,9 +2523,16 @@ public class SimpleHttpServiceContext
           ,mapping.getName()
           );
       }
+      else if (pattern.startsWith("/"))
+      {
+        if (_exactServletNameMap==null)
+        { _exactServletNameMap=new HashMap<String,String>();
+        }
+        _exactServletNameMap.put(pattern,mapping.getName());
+      }
       else
       { 
-        // XXX Doesn't conform to spec yet
+        // Not a pattern of the spec: "name" is taken for "/name/*"
         String name=mapping.getName();
         if (name.startsWith("/"))
         { name=name.substring(1);
@@ -2532,6 +2560,8 @@ public class SimpleHttpServiceContext
   {
     _prefixServletNameMap=new HashMap<String,String>();
     _suffixServletNameMap=new HashMap<String,String>();
+    _exactServletNameMap=null;
+    _allPathsServletName=null;
     for (PatternMapping mapping: servletMappings)
     { setServletMapping(mapping);
     }

@@ -1,0 +1,131 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd patterns of servlets
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>an exact path comes before the same path with a star
+      </name>
+      <subjectX>[@ht:RawClient].@body(47180,"GET","mapping.test","/a?mapped")
+      </subjectX>
+      <testX>.contains("exact[/a][null]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>which has what is below it
+      </name>
+      <subjectX>[@ht:RawClient].@body(47180,"GET","mapping.test","/a/b?mapped")
+      </subjectX>
+      <testX>.contains("below[/a][/b]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and the path with a slash at its end
+      </name>
+      <subjectX>[@ht:RawClient].@body(47180,"GET","mapping.test","/a/?mapped")
+      </subjectX>
+      <testX>.contains("below[/a][/]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a servlet for every path has the others
+      </name>
+      <subjectX>[@ht:RawClient].@body(47180,"GET","mapping.test","/ab?mapped")
+      </subjectX>
+      <testX>.contains("all[][/ab]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the root too
+      </name>
+      <subjectX>[@ht:RawClient].@body(47180,"GET","mapping.test","/?mapped")
+      </subjectX>
+      <testX>.contains("all[][/]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and comes before an extension
+      </name>
+      <subjectX>[@ht:RawClient].@body(47180,"GET","mapping.test","/x.html?mapped")
+      </subjectX>
+      <testX>.contains("all[][/x.html]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a name without a slash is taken for it and what is below it
+      </name>
+      <subjectX>[@ht:RawClient].@body(47180,"GET","mapping.test","/plain/x?mapped")
+      </subjectX>
+      <testX>.contains("plain[/plain][/x]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an exact path is served without any other mapping
+      </name>
+      <subjectX>[@ht:RawClient].@body(47180,"GET","mapping-exact.test","/a?mapped")
+      </subjectX>
+      <testX>.contains("exact[/a][null]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>in another spelling too
+      </name>
+      <subjectX>[@ht:RawClient].@body(47180,"GET","mapping-exact.test","/%61?mapped")
+      </subjectX>
+      <testX>.contains("exact[/a][null]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and not what is below it
+      </name>
+      <subjectX>[@ht:RawClient].@head(false,47180,"GET","mapping-exact.test","/a/b?mapped")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor with a slash at its end
+      </name>
+      <subjectX>[@ht:RawClient].@head(false,47180,"GET","mapping-exact.test","/a/?mapped")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor what begins with it
+      </name>
+      <subjectX>[@ht:RawClient].@head(false,47180,"GET","mapping-exact.test","/ab?mapped")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an extension is served as before
+      </name>
+      <subjectX>[@ht:RawClient].@body(47180,"GET","mapping-exact.test","/x.html?mapped")
+      </subjectX>
+      <testX>.contains("html[/x.html][null]")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

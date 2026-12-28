@@ -20,6 +20,8 @@
         <notes>
           <scm:Note>Regulate request body rate and size, and form size
           </scm:Note>
+          <scm:Note>Fix servlet mappings and mapping precedence 
+          </scm:Note>
         </notes>
                 
         <path>source/spiralcraft/pioneer

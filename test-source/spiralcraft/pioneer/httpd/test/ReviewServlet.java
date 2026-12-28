@@ -45,6 +45,10 @@ import javax.servlet.http.HttpServletResponse;
  *   info and the URI of the request, and "?resource=PATH" tells whether the
  *   context gives a resource for a path. "(NUL)" stands for that character.
  * </p>
+ *
+ * <p>For ServletMappingTest.assy.xml, "?mapped" gives the name of the servlet,
+ *   the servlet path and the path info.
+ * </p>
  */
 public class ReviewServlet
   extends HttpServlet
@@ -97,6 +101,13 @@ public class ReviewServlet
       response.getWriter().print
         ("["+request.getServletPath()+"]["+request.getPathInfo()+"]["
         +request.getRequestURI()+"]"
+        );
+    }
+    else if ("mapped".equals(query))
+    {
+      response.getWriter().print
+        (getServletName()+"["+request.getServletPath()+"]["
+        +request.getPathInfo()+"]"
         );
     }
     else if (query!=null && query.startsWith("real="))
