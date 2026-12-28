@@ -122,12 +122,32 @@
     </test:Assertion>
 
     <test:Assertion>
-      <name>a folder whose name has to be encoded is guarded
+      <name>a folder whose name has to be encoded is guarded, by its own filter
       </name>
       <subjectX>[@ht:SpellingCheck].@notAnswered
-          ("ui.test","","guarded%232","page.webui","/signin")
+          ("ui.test","","guarded%232","page.webui","/other-signin")
       </subjectX>
       <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a plain folder with such a name, there at the start, is served by the file servlet
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/pla%25in/page.html")
+      </subjectX>
+      <testX>.contains("a page of a plain folder")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a plain folder with such a name, there at the start, is served by the page servlet
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","ui.test","/pla%25in/page.html")
+      </subjectX>
+      <testX>.contains("a page of a plain folder")
       </testX>
     </test:Assertion>
 

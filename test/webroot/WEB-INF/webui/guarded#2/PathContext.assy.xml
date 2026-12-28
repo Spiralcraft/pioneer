@@ -5,7 +5,7 @@
     <af:RedirectFilter>
       <pattern>*</pattern>
       <global>true</global>
-      <redirectURL>/signin</redirectURL>
+      <redirectURL>/other-signin</redirectURL>
     </af:RedirectFilter>
   </filters>
 </af:PathContext>
