@@ -1,0 +1,11 @@
+<meta:Schema
+  xmlns:meta="class:/spiralcraft/data/types/meta/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <entities>
+    <meta:Entity>
+      <type><ht:PlaceThing.type/>
+      </type>
+    </meta:Entity>
+  </entities>
+</meta:Schema>

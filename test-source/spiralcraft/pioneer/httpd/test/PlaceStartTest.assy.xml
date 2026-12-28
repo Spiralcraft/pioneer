@@ -1,0 +1,54 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd the Place of a site is loaded at startup
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!--
+    Against the server of test/Test.assy.xml. No request is sent to these
+    sites, here or in another test, so what their Places have done, they did
+    when the server started: Controller.prime.
+  -->
+  <sequence>
+    <test:Assertion>
+      <name>by the controller pioneer adds to a site, then upgraded by a later version
+      </name>
+      <subjectX>[@ht:PlaceCheck].@events("place-added")
+      </subjectX>
+      <testX>.equals("initialized,started with data,upgraded,started with data")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the same in a site under a path
+      </name>
+      <subjectX>[@ht:PlaceCheck].@events("place-added-app")
+      </subjectX>
+      <testX>.equals("initialized,started with data")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>by a controller the site declares, as webapp does
+      </name>
+      <subjectX>[@ht:PlaceCheck].@events("place-declared")
+      </subjectX>
+      <testX>.equals("initialized,started with data")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the same in a site under a path
+      </name>
+      <subjectX>[@ht:PlaceCheck].@events("place-declared-app")
+      </subjectX>
+      <testX>.equals("initialized,started with data")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

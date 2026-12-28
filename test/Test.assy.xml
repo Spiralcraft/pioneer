@@ -155,6 +155,133 @@
                 </httpd:MultiAliasHttpServiceContext>
               </context>
             </httpd:HostMapping>
+            <!-- For PlaceStartTest: no request is to be sent to these two -->
+            <httpd:HostMapping>
+              <hostNames>place.test
+              </hostNames>
+              <context>
+                <httpd:MultiAliasHttpServiceContext>
+                  <documentRoot>placeroot
+                  </documentRoot>
+                  <initParameters>
+                    <httpd:InitParameter>
+                      <name>spiralcraft.instance.dataURI
+                      </name>
+                      <value>../../out/place-added/
+                      </value>
+                    </httpd:InitParameter>
+                  </initParameters>
+                  <pathMappings>
+                    <httpd:PathMapping>
+                      <name>app
+                      </name>
+                      <context>
+                        <httpd:SimpleHttpServiceContext>
+                          <documentRoot>placeroot
+                          </documentRoot>
+                          <initParameters>
+                            <httpd:InitParameter>
+                              <name>spiralcraft.instance.dataURI
+                              </name>
+                              <value>../../out/place-added-app/
+                              </value>
+                            </httpd:InitParameter>
+                          </initParameters>
+                        </httpd:SimpleHttpServiceContext>
+                      </context>
+                    </httpd:PathMapping>
+                    <httpd:PathMapping>
+                      <name>upgrade
+                      </name>
+                      <context>
+                        <httpd:SimpleHttpServiceContext>
+                          <documentRoot>placeroot-upgrade
+                          </documentRoot>
+                          <initParameters>
+                            <httpd:InitParameter>
+                              <name>spiralcraft.instance.dataURI
+                              </name>
+                              <value>../../out/place-added/
+                              </value>
+                            </httpd:InitParameter>
+                          </initParameters>
+                        </httpd:SimpleHttpServiceContext>
+                      </context>
+                    </httpd:PathMapping>
+                  </pathMappings>
+                </httpd:MultiAliasHttpServiceContext>
+              </context>
+            </httpd:HostMapping>
+            <httpd:HostMapping>
+              <hostNames>place-declared.test
+              </hostNames>
+              <context>
+                <httpd:MultiAliasHttpServiceContext>
+                  <documentRoot>placeroot
+                  </documentRoot>
+                  <initParameters>
+                    <httpd:InitParameter>
+                      <name>spiralcraft.instance.dataURI
+                      </name>
+                      <value>../../out/place-declared/
+                      </value>
+                    </httpd:InitParameter>
+                  </initParameters>
+                  <filterMappings>
+                    <httpd:FilterMapping>
+                      <filterName>controller
+                      </filterName>
+                      <URLPattern>*
+                      </URLPattern>
+                    </httpd:FilterMapping>
+                  </filterMappings>
+                  <filters>
+                    <httpd:FilterHolder>
+                      <filterName>controller
+                      </filterName>
+                      <filterClass>spiralcraft.servlet.autofilter.Controller
+                      </filterClass>
+                    </httpd:FilterHolder>
+                  </filters>
+                  <pathMappings>
+                    <httpd:PathMapping>
+                      <name>app
+                      </name>
+                      <context>
+                        <httpd:SimpleHttpServiceContext>
+                          <documentRoot>placeroot
+                          </documentRoot>
+                          <initParameters>
+                            <httpd:InitParameter>
+                              <name>spiralcraft.instance.dataURI
+                              </name>
+                              <value>../../out/place-declared-app/
+                              </value>
+                            </httpd:InitParameter>
+                          </initParameters>
+                          <filterMappings>
+                            <httpd:FilterMapping>
+                              <filterName>controller
+                              </filterName>
+                              <URLPattern>*
+                              </URLPattern>
+                            </httpd:FilterMapping>
+                          </filterMappings>
+                          <filters>
+                            <httpd:FilterHolder>
+                              <filterName>controller
+                              </filterName>
+                              <filterClass>spiralcraft.servlet.autofilter.Controller
+                              </filterClass>
+                            </httpd:FilterHolder>
+                          </filters>
+                        </httpd:SimpleHttpServiceContext>
+                      </context>
+                    </httpd:PathMapping>
+                  </pathMappings>
+                </httpd:MultiAliasHttpServiceContext>
+              </context>
+            </httpd:HostMapping>
             <httpd:HostMapping>
               <hostNames>off.test
               </hostNames>
@@ -485,6 +612,12 @@
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <ht:FolderFilterTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:PlaceStartTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:PublishedFolderTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <nt:DomainKeyTest

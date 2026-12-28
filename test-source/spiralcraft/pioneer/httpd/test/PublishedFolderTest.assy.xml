@@ -1,0 +1,77 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd a published folder gives its own files only
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!--
+    Against the server of test/Test.assy.xml, and its folder "published",
+    whose PathContext has publishContent.
+  -->
+  <sequence>
+    <test:Assertion>
+      <name>a page in it is served
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/published/page.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the folder itself is served
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/published/")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a page that is not in it is not found
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/published/no-such.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a file by its URI is not found
+      </name>
+      <subjectX>[@ht:RawClient].@headOfFullPath
+          (47180,"off.test","/published/file:","test.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a file by its full path is not found
+      </name>
+      <subjectX>[@ht:RawClient].@headOfFullPath
+          (47180,"off.test","/published/","test.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a file of the class path is not found
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/published/class:/spiralcraft/pioneer/httpd/test/PlaceThing.type.xml")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 404")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

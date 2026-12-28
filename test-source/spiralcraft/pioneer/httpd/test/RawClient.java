@@ -15,6 +15,7 @@
 package spiralcraft.pioneer.httpd.test;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -77,6 +78,25 @@ public class RawClient
       readHead(in);
       return new String(in.readAllBytes(),StandardCharsets.ISO_8859_1);
     }
+  }
+
+  /**
+   * <p>The status line and headers for a file of the test's own webroot, asked
+   *   for by its full path on this machine, put after a prefix such as
+   *   "/published/" or "/published/file:".
+   * </p>
+   */
+  public static String headOfFullPath
+    (int port,String host,String prefix,String name)
+    throws Exception
+  {
+    return head
+      (false
+      ,port
+      ,"GET"
+      ,host
+      ,prefix+new File("webroot",name).getAbsoluteFile().toURI().getRawPath()
+      );
   }
 
   /**

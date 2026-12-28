@@ -1,0 +1,37 @@
+<af:PathContext
+  xmlns:af="class:/spiralcraft/servlet/autofilter/"
+  xmlns:app="class:/spiralcraft/app/"
+  xmlns:dxml="class:/spiralcraft/data/xml/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <placeContext>
+    <app:PlaceContext>
+      <id>pioneer-test-place
+      </id>
+      <version>1.0
+      </version>
+      <postInitialize>[@ht:PlaceCheck].@record("initialized")
+      </postInitialize>
+      <postUpgrade>[@ht:PlaceCheck].@record("upgraded")
+      </postUpgrade>
+      <afterStart>[@ht:PlaceCheck].@recordStart()
+      </afterStart>
+      <stores>
+        <dxml:XmlStore>
+          <name>things
+          </name>
+          <schema dataURI="ht:PlaceThing.schema.xml"/>
+        </dxml:XmlStore>
+      </stores>
+    </app:PlaceContext>
+  </placeContext>
+
+  <!-- Holds every request, as a login would: startup is not held by it -->
+  <filters>
+    <af:RedirectFilter>
+      <pattern>*</pattern>
+      <global>true</global>
+      <redirectURL>/signin</redirectURL>
+    </af:RedirectFilter>
+  </filters>
+</af:PathContext>
