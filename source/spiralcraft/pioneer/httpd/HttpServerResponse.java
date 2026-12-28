@@ -1253,6 +1253,20 @@ public class HttpServerResponse
     
   }
 
+  /**
+   * <p>Tell a client which waits to send its body to go on, unless the reply
+   *   has begun
+   * </p>
+   */
+  void sendContinue()
+    throws IOException
+  {
+    if (debugProtocol)
+    { _log.log(Level.DEBUG,"<<< 100 Continue");
+    }
+    _outputStream.writeContinue();
+  }
+
   private void decideConnection()
   {
     boolean http11=PROTOCOL_HTTP_1_1.equals(_version);
@@ -1273,6 +1287,12 @@ public class HttpServerResponse
     }
     else if (statusClosesConnection(_status))
     { markClose(CloseReason.STATUS);
+    }
+    else if (_request.isBodyAwaited())
+    {
+      // The client may send the body now or not, so what comes next on the
+      //   connection could be either that or a request
+      markClose(CloseReason.PROTOCOL);
     }
     else
     {

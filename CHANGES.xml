@@ -24,6 +24,8 @@
           </scm:Note>
           <scm:Note>Fix empty request bodies and add conditional PUT support
           </scm:Note>
+          <scm:Note>Handle Expect 100-continue requests
+          </scm:Note>
         </notes>
                 
         <path>source/spiralcraft/pioneer
@@ -36,9 +38,13 @@
           </URI>
           <URI>httpd/HttpServerRequest.java
           </URI>
+          <URI>httpd/HttpServerResponse.java
+          </URI>
           <URI>httpd/HttpServiceContext.java
           </URI>
           <URI>httpd/ServerInputStream.java
+          </URI>
+          <URI>httpd/ServerOutputStream.java
           </URI>
           <URI>httpd/SimpleHttpServiceContext.java
           </URI>

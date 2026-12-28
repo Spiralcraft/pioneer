@@ -1,5 +1,5 @@
 <!-- For RpcUploadTest: handlers which are given a file. For MethodTest: one
-  which reads what it is sent -->
+  which reads what it is sent, and one which does not -->
 <af:PathContext
   xmlns:af="class:/spiralcraft/servlet/autofilter/"
   xmlns:rpc="class:/spiralcraft/servlet/rpc/"
@@ -41,6 +41,12 @@
           </name>
           <x>[rpc:Call].response.text
             =[@ht:MethodCheck].@read([http:HttpServletRequest])
+          </x>
+        </rpc:BasicHandler>
+        <rpc:BasicHandler>
+          <name>ignore
+          </name>
+          <x>[rpc:Call].response.text="ignored"
           </x>
         </rpc:BasicHandler>
       </handlers>

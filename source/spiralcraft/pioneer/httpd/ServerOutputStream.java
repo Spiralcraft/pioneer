@@ -52,6 +52,8 @@ public class ServerOutputStream
   private boolean _prepared=false;
   private HttpServerResponse _response;
   private static final byte[] CRLF="\r\n".getBytes();
+  private static final byte[] CONTINUE
+    ="HTTP/1.1 100 Continue\r\n\r\n".getBytes();
   private int _count=0;
   private boolean _buffering=true;
   private int maxWriteSize=Integer.MAX_VALUE;
@@ -427,6 +429,24 @@ public class ServerOutputStream
     writeToClient(StringUtil.asciiBytes(Integer.toString(len,16)+"\r\n"));
     writeToClient(data,start,len);
     writeToClient(CRLF);
+  }
+
+  /**
+   * <p>Tell a client which waits to send its body to go on. Not a part of the
+   *   reply, which is not committed by it, and too late once that is.
+   * </p>
+   */
+  void writeContinue()
+    throws IOException
+  {
+    if (_committed)
+    { return;
+    }
+    _out.write(CONTINUE);
+    _out.flush();
+    if (_trace!=null)
+    { _trace.write(CONTINUE);
+    }
   }
 
   private void writeToClient(byte[] bytes)

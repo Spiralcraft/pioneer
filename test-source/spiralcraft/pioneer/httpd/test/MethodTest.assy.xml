@@ -145,5 +145,59 @@
       <testX>.equals("200 [PATCH ], 200")
       </testX>
     </test:Assertion>
+
+    <test:Assertion>
+      <name>a client that asks first is told to send its body, and the connection is kept
+      </name>
+      <subjectX>[@ht:MethodCheck].@askFirst("1.1","put.test","/rpc-upload/read",5)
+      </subjectX>
+      <testX>.equals("told, 200 [PUT aaaaa], 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>not if the site refuses the method
+      </name>
+      <subjectX>[@ht:MethodCheck].@askFirst("1.1","ui.test","/rpc-upload/read",5)
+      </subjectX>
+      <testX>.equals("403, closed")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor if the servlet does
+      </name>
+      <subjectX>[@ht:MethodCheck].@askFirst("1.1","put.test","/unguarded/page.webui",5)
+      </subjectX>
+      <testX>.equals("405, closed")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor if the body is too large
+      </name>
+      <subjectX>[@ht:MethodCheck].@askFirst("1.1","body.test","/unguarded/page.webui",3001)
+      </subjectX>
+      <testX>.equals("413, closed")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor if the handler replies without reading it
+      </name>
+      <subjectX>[@ht:MethodCheck].@askFirst("1.1","put.test","/rpc-upload/ignore",5)
+      </subjectX>
+      <testX>.equals("200, closed")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor by the older protocol, which does not have the question
+      </name>
+      <subjectX>[@ht:MethodCheck].@askFirst("1.0","put.test","/rpc-upload/read",5)
+      </subjectX>
+      <testX>.equals("200 [PUT aaaaa], 200")
+      </testX>
+    </test:Assertion>
   </sequence>
 </test:TestGroup>

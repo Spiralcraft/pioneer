@@ -118,6 +118,7 @@ public class HttpServerRequest
   
   private final ServerInputStream _inputStream;
   private ServletInputStream _apiInputStream;
+  private boolean _bodyAwaited;
 
   private BufferedReader _reader;
   private Socket _socket;
@@ -205,6 +206,7 @@ public class HttpServerRequest
     _sessionFromUrl=false;
     _secureSessionTag=null;
     _badRequest=false;
+    _bodyAwaited=false;
     
     
     _protocol=null;
@@ -913,10 +915,64 @@ public class HttpServerRequest
 
     // Without a length there is no body, and what follows is the next request
     _apiInputStream
-      =new CappedServletInputStream(_inputStream,Math.max(contentLength,0));
+      =new CappedServletInputStream(_inputStream,Math.max(contentLength,0))
+    {
+      @Override
+      public int read()
+        throws IOException
+      {
+        awaitBody();
+        return super.read();
+      }
+
+      @Override
+      public int read(byte[] bytes)
+        throws IOException
+      { return read(bytes,0,bytes.length);
+      }
+
+      @Override
+      public int read(byte[] bytes,int start,int len)
+        throws IOException
+      {
+        awaitBody();
+        return super.read(bytes,start,len);
+      }
+    };
+
+    String expect=getHeader("Expect");
+    _bodyAwaited
+      =contentLength>0
+        && expect!=null
+        && expect.trim().equalsIgnoreCase("100-continue")
+        && "HTTP/1.1".equals(_protocol);
     
     determineRemoteAddress();
    }
+
+  /**
+   * <p>Whether the client waits to be told to send the body, and has not been
+   *   told, since nothing has read it yet
+   * </p>
+   */
+  boolean isBodyAwaited()
+  { return _bodyAwaited;
+  }
+
+  /**
+   * <p>Tell a client which waits for it to send the body, when it is first
+   *   read. A request which is refused by its head alone never gets here.
+   * </p>
+   */
+  private void awaitBody()
+    throws IOException
+  {
+    if (_bodyAwaited)
+    {
+      _bodyAwaited=false;
+      _response.sendContinue();
+    }
+  }
 
   /**
    * <p>Hold what is still to be read of the body to a rate (see

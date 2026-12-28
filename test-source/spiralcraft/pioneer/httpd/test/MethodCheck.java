@@ -15,6 +15,7 @@
 package spiralcraft.pioneer.httpd.test;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
@@ -108,6 +109,73 @@ public class MethodCheck
     int second=reply.indexOf("HTTP/1.1 ",1);
     return status(reply)+given(reply)
       +(second<0?", no second reply":", "+status(reply.substring(second)));
+  }
+
+  /**
+   * <p>A client that sends the head of a PUT, with "Expect: 100-continue",
+   *   and the body only once it is told to: whether it is, the status of the
+   *   reply, what read() gave, and what becomes of the connection, on which it
+   *   then sends another request
+   * </p>
+   */
+  public static String askFirst(String version,String host,String path,int size)
+    throws Exception
+  {
+    try (Socket socket=new Socket("127.0.0.1",PORT))
+    {
+      socket.setSoTimeout(5000);
+      OutputStream out=socket.getOutputStream();
+      InputStream in=socket.getInputStream();
+      out.write
+        (("PUT "+path+" HTTP/"+version+"\r\nHost: "+host
+          +"\r\nContent-Type: application/octet-stream\r\nExpect: 100-Continue"
+          +"\r\nConnection: keep-alive\r\nContent-Length: "+size+"\r\n\r\n"
+         ).getBytes(StandardCharsets.ISO_8859_1)
+        );
+      out.flush();
+
+      String ret="";
+      if (version.equals("1.0"))
+      { out.write("a".repeat(size).getBytes(StandardCharsets.ISO_8859_1));
+      }
+      String head=head(in);
+      if (status(head).equals("100"))
+      {
+        ret="told, ";
+        out.write("a".repeat(size).getBytes(StandardCharsets.ISO_8859_1));
+        out.flush();
+        head=head(in);
+      }
+      ret+=status(head);
+      if (head.contains("Connection: close"))
+      {
+        String rest
+          =new String(in.readAllBytes(),StandardCharsets.ISO_8859_1);
+        return ret+given(rest)+", closed";
+      }
+
+      out.write
+        (("GET /unguarded/page.webui HTTP/1.1\r\nHost: put.test"
+          +"\r\nConnection: close\r\n\r\n"
+         ).getBytes(StandardCharsets.ISO_8859_1)
+        );
+      out.flush();
+      String rest=new String(in.readAllBytes(),StandardCharsets.ISO_8859_1);
+      int second=rest.indexOf("HTTP/1.1 ");
+      return ret+given(rest)
+        +(second<0?", no second reply":", "+status(rest.substring(second)));
+    }
+  }
+
+  private static String head(InputStream in)
+    throws IOException
+  {
+    StringBuilder head=new StringBuilder();
+    int c;
+    while (head.indexOf("\r\n\r\n")<0 && (c=in.read())>=0)
+    { head.append((char) c);
+    }
+    return head.toString();
   }
 
   private static String status(String reply)
