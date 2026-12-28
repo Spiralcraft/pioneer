@@ -181,6 +181,26 @@ public interface HttpServiceContext
    * </p>
    */
   boolean isHttpsOnly();
+
+  /**
+   * <p>The largest request body in bytes, or 0 for no limit.
+   * </p>
+   */
+  long getMaxRequestBodySize();
+
+  /**
+   * <p>The slowest rate of a request body in bytes per second, or 0 for no
+   *   limit.
+   * </p>
+   */
+  int getMinRequestBodyRate();
+
+  /**
+   * <p>The seconds a request body may take beyond what its slowest rate gives
+   *   it.
+   * </p>
+   */
+  int getRequestBodyGraceSeconds();
   
 
   

@@ -474,6 +474,37 @@ public class HttpServer
       return traceStream;
     }
     
+    /**
+     * <p>Run the request, and answer one whose body was too slow with a 408,
+     *   unless there is a reply already. The rest of the body can not be read,
+     *   so the connection closes.
+     * </p>
+     */
+    private void service(HttpServerContext context)
+      throws IOException,ServletException
+    {
+      try
+      { context.service(_request,_response);
+      }
+      catch (IOException x)
+      {
+        if (!_request.isBodyTooSlow())
+        { throw x;
+        }
+        if (!_response.isCommitted())
+        { _response.sendError(408);
+        }
+      }
+      if (_request.isBodyTooSlow() && _log.canLog(Level.INFO))
+      {
+        _log.log
+          (Level.INFO
+          ,"Cut off a request body that was too slow, from "
+            +_request.getRemoteAddr()+" for "+_request.getRequestURI()
+          );
+      }
+    }
+
     @Override
     public void handleConnection(Socket socket,ServerSocketFactory factory)
     {
@@ -548,7 +579,7 @@ public class HttpServer
                 {
                   HttpServerContext context=mapHost(_request);
                   if (context!=null)
-                  { context.service(_request,_response);
+                  { service(context);
                   }
                   else
                   { _response.sendError(503,"Service unavailable");

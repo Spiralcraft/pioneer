@@ -52,6 +52,13 @@ public final class ServerInputStream
   private long _maxHeadNanos;
   private boolean _headStarted;
   private long _headDeadline;
+
+  private boolean _inBody;
+  private long _bodyGraceNanos;
+  private int _bodyBytesPerSecond;
+  private long _bodyBytes;
+  private long _bodyWaitNanos;
+  private boolean _bodyTooSlow;
    
   public ServerInputStream(DebugSettings debugSettings)
   { 
@@ -80,7 +87,7 @@ public final class ServerInputStream
       // over the same connection, keep _in so bytes already buffered
       // ahead (the start of the next request) are not lost.
       _raw=in;
-      _in=new BufferedInputStream(new HeadTimer(in),8192);
+      _in=new BufferedInputStream(new ReadTimer(in),8192);
     }
     _count=0;
   }
@@ -102,6 +109,8 @@ public final class ServerInputStream
     _maxHeadNanos=maxMs*1000000L;
     _headStarted=false;
     _inHead=true;
+    _inBody=false;
+    _bodyTooSlow=false;
   }
 
   /**
@@ -110,6 +119,33 @@ public final class ServerInputStream
    */
   public void endHead()
   { _inHead=false;
+  }
+
+  /**
+   * <p>Hold the body to a rate, once the head is read. Only the time spent
+   *   waiting for the client counts, and not what the reader of the body does
+   *   between its reads. Undone by the next startHead().
+   * </p>
+   *
+   * @param graceMs The time the client may take beyond what the rate gives it
+   * @param bytesPerSecond The rate. The body is not limited if it is 0.
+   */
+  public void startBody(int graceMs,int bytesPerSecond)
+  {
+    _bodyGraceNanos=graceMs*1000000L;
+    _bodyBytesPerSecond=bytesPerSecond;
+    _bodyBytes=0;
+    _bodyWaitNanos=0;
+    _inBody=bytesPerSecond>0;
+  }
+
+  /**
+   * <p>Whether the body has fallen behind its rate. Every read from the socket
+   *   then throws an InterruptedIOException.
+   * </p>
+   */
+  public boolean isBodyTooSlow()
+  { return _bodyTooSlow;
   }
 
   public boolean isHeadTooLarge()
@@ -280,15 +316,15 @@ public final class ServerInputStream
   }
 
   /**
-   * <p>Holds the reads which a head takes from the socket to the time it is
-   *   given. Under the buffer, so there is one check for each read from the
-   *   socket, and not for each byte.
+   * <p>Holds the reads which a head or a body takes from the socket to the
+   *   time it is given. Under the buffer, so there is one check for each read
+   *   from the socket, and not for each byte.
    * </p>
    */
-  private final class HeadTimer
+  private final class ReadTimer
     extends FilterInputStream
   {
-    HeadTimer(InputStream in)
+    ReadTimer(InputStream in)
     { super(in);
     }
 
@@ -296,6 +332,9 @@ public final class ServerInputStream
     public int read(byte[] b,int start,int len)
       throws IOException
     {
+      if (_inBody)
+      { return readBody(b,start,len);
+      }
       final int count=super.read(b,start,len);
       if (_inHead && count>0)
       {
@@ -310,6 +349,28 @@ public final class ServerInputStream
         }
       }
       return count;
+    }
+
+    private int readBody(byte[] b,int start,int len)
+      throws IOException
+    {
+      if (!_bodyTooSlow)
+      {
+        final long before=System.nanoTime();
+        final int count=super.read(b,start,len);
+        _bodyWaitNanos+=System.nanoTime()-before;
+        if (count<=0)
+        { return count;
+        }
+        _bodyBytes+=count;
+        if (_bodyWaitNanos-_bodyGraceNanos
+            <=_bodyBytes*1000000000d/_bodyBytesPerSecond
+           )
+        { return count;
+        }
+        _bodyTooSlow=true;
+      }
+      throw new InterruptedIOException("Request body is too slow");
     }
   }
 }

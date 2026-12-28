@@ -1,0 +1,144 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd limits of a request body
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!--
+    Against the server of test/Test.assy.xml: body.test accepts 1000 bytes, at
+    100 bytes a second after 1 second; /more in it 5000, /same has no setting,
+    and /unlimited has no limit.
+  -->
+  <sequence>
+    <test:Assertion>
+      <name>a body of the largest size is accepted
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@post("body.test","/unguarded/page.webui",1000)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>one a byte larger is refused, without waiting for it
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@claim("body.test","/unguarded/page.webui",1001)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 413")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>on any address
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@claim("body.test","/no-such-page",1001)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 413")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a site under a path can accept more
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@post("body.test","/more/unguarded/page.webui",5000)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>up to its own limit
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@claim("body.test","/more/unguarded/page.webui",5001)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 413")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>or has the limit of the one above it
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@claim("body.test","/same/unguarded/page.webui",1001)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 413")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>or none
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@post("body.test","/unlimited/unguarded/page.webui",50000)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a site without a setting accepts what is under the default
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@post("ui.test","/unguarded/page.webui",200000)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and refuses what is over it
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@claim("ui.test","/unguarded/page.webui",100000001)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 413")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a body that is too slow is cut off
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@paced("body.test","/unguarded/page.webui",900,5,200)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 408")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>also in a site that has the grace time of the one above it
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@paced("body.test","/same/unguarded/page.webui",100,5,200)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 408")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>one that keeps to the rate is accepted, longer than the grace time
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@paced("body.test","/unguarded/page.webui",900,30,100)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>also in a site that has the rate of the one above it
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@paced("body.test","/same/unguarded/page.webui",900,30,100)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a slow one is accepted where there is no rate
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@paced("body.test","/unlimited/unguarded/page.webui",100,5,200)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

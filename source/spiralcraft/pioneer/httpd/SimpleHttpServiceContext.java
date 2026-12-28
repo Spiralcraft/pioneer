@@ -202,6 +202,14 @@ public class SimpleHttpServiceContext
   private Integer standardPort;
   private Boolean httpsOnly;
   private boolean httpsOnlyResolved;
+
+  private static final long DEFAULT_MAX_REQUEST_BODY_SIZE=100000000L;
+  private static final int DEFAULT_MIN_REQUEST_BODY_RATE=500;
+  private static final int DEFAULT_REQUEST_BODY_GRACE_SECONDS=20;
+
+  private Long maxRequestBodySize;
+  private Integer minRequestBodyRate;
+  private Integer requestBodyGraceSeconds;
   
   private SecurityConstraint[] securityConstraints;
   
@@ -281,7 +289,13 @@ public class SimpleHttpServiceContext
         }
       }
       
-      serviceWithErrorHandling(request,response,topLevel);
+      if (!topLevel
+          || !(request instanceof HttpServerRequest)
+          || acceptBody
+              ((HttpServerRequest) request,(HttpServerResponse) response)
+         )
+      { serviceWithErrorHandling(request,response,topLevel);
+      }
     }
     catch (ServletException x)
     {
@@ -2668,6 +2682,105 @@ public class SimpleHttpServiceContext
     else
     { return false;
     }
+  }
+
+  /**
+   * <p>The largest request body accepted, in bytes: a larger one gets a 413
+   *   and is not read. No limit if 0. Unset, a context follows its parent, and
+   *   100,000,000 bytes is the default.
+   * </p>
+   */
+  public void setMaxRequestBodySize(long bytes)
+  { this.maxRequestBodySize=bytes;
+  }
+
+  @Override
+  public long getMaxRequestBodySize()
+  {
+    return maxRequestBodySize!=null
+      ?maxRequestBodySize
+      :_parentContext!=null
+      ?_parentContext.getMaxRequestBodySize()
+      :DEFAULT_MAX_REQUEST_BODY_SIZE;
+  }
+
+  /**
+   * <p>The rate, in bytes per second, under which the client may not fall when
+   *   it sends a request body, after the grace time. No limit if 0. Unset, a
+   *   context follows its parent, and 500 is the default.
+   * </p>
+   */
+  public void setMinRequestBodyRate(int bytesPerSecond)
+  { this.minRequestBodyRate=bytesPerSecond;
+  }
+
+  @Override
+  public int getMinRequestBodyRate()
+  {
+    return minRequestBodyRate!=null
+      ?minRequestBodyRate
+      :_parentContext!=null
+      ?_parentContext.getMinRequestBodyRate()
+      :DEFAULT_MIN_REQUEST_BODY_RATE;
+  }
+
+  /**
+   * <p>The seconds a client may take to send a request body beyond what the
+   *   slowest rate gives it. Unset, a context follows its parent, and 20 is
+   *   the default.
+   * </p>
+   */
+  public void setRequestBodyGraceSeconds(int seconds)
+  { this.requestBodyGraceSeconds=seconds;
+  }
+
+  @Override
+  public int getRequestBodyGraceSeconds()
+  {
+    return requestBodyGraceSeconds!=null
+      ?requestBodyGraceSeconds
+      :_parentContext!=null
+      ?_parentContext.getRequestBodyGraceSeconds()
+      :DEFAULT_REQUEST_BODY_GRACE_SECONDS;
+  }
+
+  /**
+   * <p>Refuse a request body which is too large, before any of it is read, or
+   *   hold it to its slowest rate. Run by the context which serves the
+   *   request, so one below another can accept more.
+   * </p>
+   */
+  private boolean acceptBody
+    (HttpServerRequest request,HttpServerResponse response)
+    throws IOException
+  {
+    int size=request.getContentLength();
+    if (size<=0)
+    { return true;
+    }
+
+    long maxSize=getMaxRequestBodySize();
+    if (maxSize>0 && size>maxSize)
+    {
+      if (log.canLog(Level.INFO))
+      {
+        log.info
+          ("Refused a request body of "+size+" bytes, over "+maxSize
+          +", from "+request.getRemoteAddr()+" for "+request.getRequestURI()
+          );
+      }
+      // Not by an error page: that is a dispatch, whose page can read the body
+      response.setStatus(413);
+      response.setContentType("text/plain");
+      response.getWriter().print
+        ("This is larger than the "+maxSize+" bytes that can be sent here.");
+      response.flushBuffer();
+      return false;
+    }
+
+    request.limitBodyRate
+      (getRequestBodyGraceSeconds(),getMinRequestBodyRate());
+    return true;
   }
 
   public void setMaxSessionInactiveInterval(int secs)

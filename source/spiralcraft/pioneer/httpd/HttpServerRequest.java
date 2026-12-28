@@ -924,6 +924,19 @@ public class HttpServerRequest
    }
 
   /**
+   * <p>Hold what is still to be read of the body to a rate (see
+   *   ServerInputStream.startBody()).
+   * </p>
+   */
+  void limitBodyRate(int graceSeconds,int bytesPerSecond)
+  { _inputStream.startBody(graceSeconds*1000,bytesPerSecond);
+  }
+
+  boolean isBodyTooSlow()
+  { return _inputStream.isBodyTooSlow();
+  }
+
+  /**
    * <p>Answer a request which is not to be served with a status that closes
    *   the connection, and keep it from the service context.
    * </p>

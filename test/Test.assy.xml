@@ -285,6 +285,125 @@
                 </httpd:MultiAliasHttpServiceContext>
               </context>
             </httpd:HostMapping>
+            <!-- For BodyLimitTest -->
+            <httpd:HostMapping>
+              <hostNames>body.test
+              </hostNames>
+              <context>
+                <httpd:MultiAliasHttpServiceContext>
+                  <documentRoot>webroot
+                  </documentRoot>
+                  <maxRequestBodySize>1000
+                  </maxRequestBodySize>
+                  <minRequestBodyRate>100
+                  </minRequestBodyRate>
+                  <requestBodyGraceSeconds>1
+                  </requestBodyGraceSeconds>
+                  <servletMappings>
+                    <httpd:ServletMapping>
+                      <servletName>ui
+                      </servletName>
+                      <URLPattern>/
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                  </servletMappings>
+                  <servletHolders>
+                    <httpd:ServletHolder>
+                      <servletName>ui
+                      </servletName>
+                      <servletClass>spiralcraft.servlet.webui.UIServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
+                  </servletHolders>
+                  <pathMappings>
+                    <httpd:PathMapping>
+                      <name>more
+                      </name>
+                      <context>
+                        <httpd:SimpleHttpServiceContext>
+                          <documentRoot>webroot
+                          </documentRoot>
+                          <maxRequestBodySize>5000
+                          </maxRequestBodySize>
+                          <servletMappings>
+                            <httpd:ServletMapping>
+                              <servletName>ui
+                              </servletName>
+                              <URLPattern>/
+                              </URLPattern>
+                            </httpd:ServletMapping>
+                          </servletMappings>
+                          <servletHolders>
+                            <httpd:ServletHolder>
+                              <servletName>ui
+                              </servletName>
+                              <servletClass>spiralcraft.servlet.webui.UIServlet
+                              </servletClass>
+                            </httpd:ServletHolder>
+                          </servletHolders>
+                        </httpd:SimpleHttpServiceContext>
+                      </context>
+                    </httpd:PathMapping>
+                    <httpd:PathMapping>
+                      <name>same
+                      </name>
+                      <context>
+                        <httpd:SimpleHttpServiceContext>
+                          <documentRoot>webroot
+                          </documentRoot>
+                          <servletMappings>
+                            <httpd:ServletMapping>
+                              <servletName>ui
+                              </servletName>
+                              <URLPattern>/
+                              </URLPattern>
+                            </httpd:ServletMapping>
+                          </servletMappings>
+                          <servletHolders>
+                            <httpd:ServletHolder>
+                              <servletName>ui
+                              </servletName>
+                              <servletClass>spiralcraft.servlet.webui.UIServlet
+                              </servletClass>
+                            </httpd:ServletHolder>
+                          </servletHolders>
+                        </httpd:SimpleHttpServiceContext>
+                      </context>
+                    </httpd:PathMapping>
+                    <httpd:PathMapping>
+                      <name>unlimited
+                      </name>
+                      <context>
+                        <httpd:SimpleHttpServiceContext>
+                          <documentRoot>webroot
+                          </documentRoot>
+                          <maxRequestBodySize>0
+                          </maxRequestBodySize>
+                          <minRequestBodyRate>0
+                          </minRequestBodyRate>
+                          <servletMappings>
+                            <httpd:ServletMapping>
+                              <servletName>ui
+                              </servletName>
+                              <URLPattern>/
+                              </URLPattern>
+                            </httpd:ServletMapping>
+                          </servletMappings>
+                          <servletHolders>
+                            <httpd:ServletHolder>
+                              <servletName>ui
+                              </servletName>
+                              <servletClass>spiralcraft.servlet.webui.UIServlet
+                              </servletClass>
+                            </httpd:ServletHolder>
+                          </servletHolders>
+                        </httpd:SimpleHttpServiceContext>
+                      </context>
+                    </httpd:PathMapping>
+                  </pathMappings>
+                </httpd:MultiAliasHttpServiceContext>
+              </context>
+            </httpd:HostMapping>
             <!-- For the files RequestPathTest makes in out/names -->
             <httpd:HostMapping>
               <hostNames>names-file.test
@@ -703,6 +822,9 @@
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <ht:PlaceStartTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:BodyLimitTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <ht:RedirectTest
