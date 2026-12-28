@@ -189,6 +189,12 @@ public interface HttpServiceContext
   long getMaxRequestBodySize();
 
   /**
+   * <p>The largest form in bytes, or 0 for no limit but that of the body.
+   * </p>
+   */
+  long getMaxFormSize();
+
+  /**
    * <p>The slowest rate of a request body in bytes per second, or 0 for no
    *   limit.
    * </p>

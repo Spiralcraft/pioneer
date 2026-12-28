@@ -293,8 +293,10 @@
                 <httpd:MultiAliasHttpServiceContext>
                   <documentRoot>webroot
                   </documentRoot>
-                  <maxRequestBodySize>1000
+                  <maxRequestBodySize>3000
                   </maxRequestBodySize>
+                  <maxFormSize>1000
+                  </maxFormSize>
                   <minRequestBodyRate>50
                   </minRequestBodyRate>
                   <requestBodyGraceSeconds>1
@@ -325,6 +327,8 @@
                           </documentRoot>
                           <maxRequestBodySize>5000
                           </maxRequestBodySize>
+                          <maxFormSize>5000
+                          </maxFormSize>
                           <servletMappings>
                             <httpd:ServletMapping>
                               <servletName>ui
@@ -379,6 +383,8 @@
                           </documentRoot>
                           <maxRequestBodySize>0
                           </maxRequestBodySize>
+                          <maxFormSize>0
+                          </maxFormSize>
                           <minRequestBodyRate>0
                           </minRequestBodyRate>
                           <servletMappings>

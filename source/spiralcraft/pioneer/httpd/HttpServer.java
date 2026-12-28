@@ -14,6 +14,7 @@
 //
 package spiralcraft.pioneer.httpd;
 
+import spiralcraft.net.http.FormTooLargeException;
 import spiralcraft.net.ip.AddressSet;
 import spiralcraft.pioneer.net.ConnectionHandlerFactory;
 import spiralcraft.pioneer.net.ServerSocketFactory;
@@ -476,8 +477,9 @@ public class HttpServer
     
     /**
      * <p>Run the request, and answer one whose body was too slow with a 408,
-     *   unless there is a reply already. The rest of the body can not be read,
-     *   so the connection closes.
+     *   and one whose form was found too large with a 413, unless there is a
+     *   reply already. The rest of the body is not read, so the connection
+     *   closes.
      * </p>
      */
     private void service(HttpServerContext context)
@@ -485,6 +487,20 @@ public class HttpServer
     {
       try
       { context.service(_request,_response);
+      }
+      catch (FormTooLargeException x)
+      {
+        if (_log.canLog(Level.INFO))
+        {
+          _log.log
+            (Level.INFO
+            ,"Refused a form: "+x.getMessage()+", from "
+              +_request.getRemoteAddr()+" for "+_request.getRequestURI()
+            );
+        }
+        if (!_response.isCommitted())
+        { _response.sendError(413);
+        }
       }
       catch (IOException x)
       {

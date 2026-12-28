@@ -10,13 +10,13 @@
   </throwFailure>
 
   <!--
-    Against the server of test/Test.assy.xml: body.test accepts 1000 bytes, at
-    50 bytes a second after 1 second; /more in it 5000, /same has no setting,
-    and /unlimited has no limit.
+    Against the server of test/Test.assy.xml: body.test accepts 3000 bytes, and
+    forms of 1000, at 50 bytes a second after 1 second; /more in it accepts
+    5000 of each, /same has no setting, and /unlimited has no limit.
   -->
   <sequence>
     <test:Assertion>
-      <name>a body of the largest size is accepted
+      <name>a form of the largest size is accepted
       </name>
       <subjectX>[@ht:BodyLimitCheck].@post("body.test","/unguarded/page.webui",1000)
       </subjectX>
@@ -90,9 +90,81 @@
     <test:Assertion>
       <name>and refuses what is over it
       </name>
-      <subjectX>[@ht:BodyLimitCheck].@claim("ui.test","/unguarded/page.webui",100000001)
+      <subjectX>[@ht:BodyLimitCheck].@claim("ui.test","/unguarded/page.webui",10000001)
       </subjectX>
       <testX>.startsWith("HTTP/1.1 413")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>for a file too
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@claim("ui.test","/no-such-page","video/mp4",100000001)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 413")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>JSON is held to the limit of a form
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@claim("body.test","/no-such-page","application/vnd.a+json; charset=utf-8",1001)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 413")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a file is not
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@claim("body.test","/no-such-page","application/octet-stream",1001)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>but to that of the body
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@claim("body.test","/no-such-page","application/octet-stream",3001)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 413")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the values beside a file can be as large as a form, and the file larger
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@values("/unguarded/page.webui",600,400,1500)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>but not larger, together
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@values("/unguarded/page.webui",600,401,0)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 413")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a site under a path can accept larger ones
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@values("/more/unguarded/page.webui",4000,0,0)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a value has no limit where a form has none
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@values("/unlimited/unguarded/page.webui",4000,0,0)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
       </testX>
     </test:Assertion>
 

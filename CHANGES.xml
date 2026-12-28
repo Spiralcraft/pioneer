@@ -18,7 +18,7 @@
         </revision>
 
         <notes>
-          <scm:Note>Regulate request body rate and size
+          <scm:Note>Regulate request body rate and size, and form size
           </scm:Note>
         </notes>
                 

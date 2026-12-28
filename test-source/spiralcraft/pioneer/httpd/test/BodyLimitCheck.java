@@ -35,9 +35,10 @@ import java.util.concurrent.Future;
 public class BodyLimitCheck
 {
   private static final int PORT=47180;
+  private static final String FORM="application/x-www-form-urlencoded";
 
   /**
-   * <p>Post a body at once, all of it
+   * <p>Post a form at once, all of it
    * </p>
    */
   public static String post(String host,String path,int size)
@@ -46,12 +47,41 @@ public class BodyLimitCheck
   }
 
   /**
-   * <p>Give the size of a body in the head, and send none of it
+   * <p>Post values of these sizes, and a file, as a multipart form
+   * </p>
+   */
+  public static String values
+    (String path,int firstSize,int secondSize,int fileSize)
+    throws Exception
+  {
+    String part="--XX\r\nContent-Disposition: form-data; name=";
+    String body
+      =part+"\"a\"\r\n\r\n"+"a".repeat(firstSize)+"\r\n"
+      +part+"\"b\"\r\n\r\n"+"b".repeat(secondSize)+"\r\n"
+      +part+"\"f\"; filename=\"f.txt\"\r\nContent-Type: text/plain\r\n\r\n"
+      +"f".repeat(fileSize)+"\r\n--XX--\r\n";
+    return send
+      ("body.test",path,"multipart/form-data; boundary=XX",body.length()
+      ,body,body.length(),0
+      );
+  }
+
+  /**
+   * <p>Give the size of a form in the head, and send none of it
    * </p>
    */
   public static String claim(String host,String path,int size)
     throws Exception
-  { return paced(host,path,size,0,0);
+  { return claim(host,path,FORM,size);
+  }
+
+  /**
+   * <p>The same for another type of body
+   * </p>
+   */
+  public static String claim(String host,String path,String type,int size)
+    throws Exception
+  { return send(host,path,type,size,"",0,0);
   }
 
   /**
@@ -101,11 +131,24 @@ public class BodyLimitCheck
   }
 
   /**
-   * <p>Post a body in pieces, with a pause after each, until there is a reply
+   * <p>Post a form in pieces, with a pause after each, until there is a reply
    * </p>
    */
   private static String paced
     (String host,String path,int size,int piece,int pauseMs)
+    throws Exception
+  { return send(host,path,FORM,size,"a".repeat(size),piece,pauseMs);
+  }
+
+  private static String send
+    (String host
+    ,String path
+    ,String type
+    ,int size
+    ,String body
+    ,int piece
+    ,int pauseMs
+    )
     throws Exception
   {
     try (Socket socket=new Socket("127.0.0.1",PORT))
@@ -115,7 +158,7 @@ public class BodyLimitCheck
       InputStream in=socket.getInputStream();
       out.write
         (("POST "+path+" HTTP/1.1\r\nHost: "+host
-          +"\r\nContent-Type: application/x-www-form-urlencoded"
+          +"\r\nContent-Type: "+type
           +"\r\nContent-Length: "+size
           +"\r\nConnection: close\r\n\r\n"
          ).getBytes(StandardCharsets.ISO_8859_1)
@@ -124,10 +167,13 @@ public class BodyLimitCheck
       try
       {
         int sent=0;
-        while (piece>0 && sent<size && in.available()==0)
+        while (sent<body.length() && in.available()==0)
         {
-          int count=Math.min(piece,size-sent);
-          out.write("a".repeat(count).getBytes(StandardCharsets.ISO_8859_1));
+          int count=Math.min(piece,body.length()-sent);
+          out.write
+            (body.substring(sent,sent+count)
+              .getBytes(StandardCharsets.ISO_8859_1)
+            );
           out.flush();
           sent+=count;
           Thread.sleep(pauseMs);

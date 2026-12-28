@@ -61,6 +61,7 @@ import java.net.URI;
 import java.net.URL;
 import java.net.MalformedURLException;
 
+import spiralcraft.servlet.kit.FormLimit;
 import spiralcraft.servlet.kit.RequestPath;
 import spiralcraft.util.IteratorEnumeration;
 import spiralcraft.util.Path;
@@ -204,10 +205,12 @@ public class SimpleHttpServiceContext
   private boolean httpsOnlyResolved;
 
   private static final long DEFAULT_MAX_REQUEST_BODY_SIZE=100000000L;
+  private static final long DEFAULT_MAX_FORM_SIZE=10000000L;
   private static final int DEFAULT_MIN_REQUEST_BODY_RATE=500;
   private static final int DEFAULT_REQUEST_BODY_GRACE_SECONDS=20;
 
   private Long maxRequestBodySize;
+  private Long maxFormSize;
   private Integer minRequestBodyRate;
   private Integer requestBodyGraceSeconds;
   
@@ -2705,6 +2708,27 @@ public class SimpleHttpServiceContext
   }
 
   /**
+   * <p>The largest form accepted, in bytes, and so any other text, such as
+   *   JSON: these are held in memory. In a multipart request, it holds for the
+   *   values which are not files. No limit but that of the body if 0. Unset, a
+   *   context follows its parent, and 10,000,000 bytes is the default.
+   * </p>
+   */
+  public void setMaxFormSize(long bytes)
+  { this.maxFormSize=bytes;
+  }
+
+  @Override
+  public long getMaxFormSize()
+  {
+    return maxFormSize!=null
+      ?maxFormSize
+      :_parentContext!=null
+      ?_parentContext.getMaxFormSize()
+      :DEFAULT_MAX_FORM_SIZE;
+  }
+
+  /**
    * <p>The rate, in bytes per second, under which the client may not fall when
    *   it sends a request body, after the grace time. No limit if 0. Unset, a
    *   context follows its parent, and 500 is the default.
@@ -2745,6 +2769,25 @@ public class SimpleHttpServiceContext
   }
 
   /**
+   * <p>Whether a body is a form, or other text such as JSON, which is read
+   *   into memory, and not a file or a multipart request
+   * </p>
+   *
+   * @param contentType The content type in lower case
+   */
+  private static boolean isText(String contentType)
+  {
+    int end=contentType.indexOf(';');
+    String type=end<0?contentType:contentType.substring(0,end).trim();
+    return type.startsWith("application/x-www-form-urlencoded")
+      || type.startsWith("text/")
+      || type.startsWith("application/json")
+      || type.startsWith("application/xml")
+      || type.endsWith("+json")
+      || type.endsWith("+xml");
+  }
+
+  /**
    * <p>Refuse a request body which is too large, before any of it is read, or
    *   hold it to its slowest rate. Run by the context which serves the
    *   request, so one below another can accept more.
@@ -2759,7 +2802,18 @@ public class SimpleHttpServiceContext
     { return true;
     }
 
+    String contentType=request.getHeader("Content-Type");
+    contentType=contentType==null?"":contentType.trim().toLowerCase();
+
     long maxSize=getMaxRequestBodySize();
+    long maxFormSize=getMaxFormSize();
+    if (maxFormSize>0
+        && isText(contentType)
+        && (maxSize<=0 || maxFormSize<maxSize)
+       )
+    { maxSize=maxFormSize;
+    }
+
     if (maxSize>0 && size>maxSize)
     {
       if (log.canLog(Level.INFO))
@@ -2776,6 +2830,12 @@ public class SimpleHttpServiceContext
         ("This is larger than the "+maxSize+" bytes that can be sent here.");
       response.flushBuffer();
       return false;
+    }
+
+    if (contentType.startsWith("multipart/"))
+    {
+      // Its values are told from its files only when it is read
+      request.setAttribute(FormLimit.ATTRIBUTE_NAME,Long.valueOf(maxFormSize));
     }
 
     request.limitBodyRate
