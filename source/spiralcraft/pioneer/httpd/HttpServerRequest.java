@@ -998,6 +998,7 @@ public class HttpServerRequest
       _requestURI=_requestURL;
       _queryString=null;
     }
+    resolvePath();
     
   }
 
@@ -1092,6 +1093,7 @@ public class HttpServerRequest
         _sessionFromUrl=true;
       }
       _requestURI=_requestURI.substring(0, colonPos);
+      resolvePath();
     }
     
     

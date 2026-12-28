@@ -12,72 +12,72 @@
   <!-- Against the server of test/Test.assy.xml -->
   <sequence>
     <test:Assertion>
-      <name>a file outside the document root is refused
+      <name>a path above the document root stays in it
       </name>
       <subjectX>[@ht:RawClient].@head
           (false,47180,"GET","off.test","/../FileServlet.xml")
       </subjectX>
-      <testX>.startsWith("HTTP/1.1 400")
+      <testX>.startsWith("HTTP/1.1 404")
       </testX>
     </test:Assertion>
 
     <test:Assertion>
-      <name>a parent segment that stays in the document root is refused
+      <name>a parent segment is resolved
       </name>
       <subjectX>[@ht:RawClient].@head
           (false,47180,"GET","off.test","/session/../test.html")
       </subjectX>
-      <testX>.startsWith("HTTP/1.1 400")
+      <testX>.startsWith("HTTP/1.1 200")
       </testX>
     </test:Assertion>
 
     <test:Assertion>
-      <name>a path that ends in a parent segment is refused
+      <name>so is one at the end of the path, to a folder's address
       </name>
       <subjectX>[@ht:RawClient].@head
           (false,47180,"GET","off.test","/session/..")
       </subjectX>
-      <testX>.startsWith("HTTP/1.1 400")
+      <testX>.startsWith("HTTP/1.1 302")
       </testX>
     </test:Assertion>
 
     <test:Assertion>
-      <name>a percent-encoded parent segment is refused
+      <name>so is a percent-encoded one
       </name>
       <subjectX>[@ht:RawClient].@head
-          (false,47180,"GET","off.test","/session/%2e%2E/x")
+          (false,47180,"GET","off.test","/session/%2e%2E/test.html")
       </subjectX>
-      <testX>.startsWith("HTTP/1.1 400")
+      <testX>.startsWith("HTTP/1.1 200")
       </testX>
     </test:Assertion>
 
     <test:Assertion>
-      <name>a half-encoded parent segment is refused
+      <name>so is a half-encoded one
       </name>
       <subjectX>[@ht:RawClient].@head
-          (false,47180,"GET","off.test","/session/.%2e/x")
+          (false,47180,"GET","off.test","/session/.%2e/test.html")
       </subjectX>
-      <testX>.startsWith("HTTP/1.1 400")
+      <testX>.startsWith("HTTP/1.1 200")
       </testX>
     </test:Assertion>
 
     <test:Assertion>
-      <name>a current-directory segment is refused
+      <name>a current-directory segment is resolved
       </name>
       <subjectX>[@ht:RawClient].@head
           (false,47180,"GET","off.test","/./test.html")
       </subjectX>
-      <testX>.startsWith("HTTP/1.1 400")
+      <testX>.startsWith("HTTP/1.1 200")
       </testX>
     </test:Assertion>
 
     <test:Assertion>
-      <name>a parent segment before a session token is refused
+      <name>a parent segment before a session token is resolved, to a folder's address
       </name>
       <subjectX>[@ht:RawClient].@head
           (false,47180,"GET","off.test","/session/..;jsessionid=x")
       </subjectX>
-      <testX>.startsWith("HTTP/1.1 400")
+      <testX>.startsWith("HTTP/1.1 302")
       </testX>
     </test:Assertion>
 

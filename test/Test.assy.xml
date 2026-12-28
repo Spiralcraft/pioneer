@@ -285,6 +285,91 @@
                 </httpd:MultiAliasHttpServiceContext>
               </context>
             </httpd:HostMapping>
+            <!-- For the files RequestPathTest makes in out/names -->
+            <httpd:HostMapping>
+              <hostNames>names-file.test
+              </hostNames>
+              <context>
+                <httpd:SimpleHttpServiceContext>
+                  <documentRoot>out
+                  </documentRoot>
+                  <servletMappings>
+                    <httpd:ServletMapping>
+                      <servletName>main
+                      </servletName>
+                      <URLPattern>/
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                  </servletMappings>
+                  <servletHolders>
+                    <httpd:ServletHolder>
+                      <servletName>main
+                      </servletName>
+                      <dataURI>FileServlet.xml
+                      </dataURI>
+                    </httpd:ServletHolder>
+                  </servletHolders>
+                </httpd:SimpleHttpServiceContext>
+              </context>
+            </httpd:HostMapping>
+            <httpd:HostMapping>
+              <hostNames>names-type.test
+              </hostNames>
+              <context>
+                <httpd:SimpleHttpServiceContext>
+                  <documentRoot>out
+                  </documentRoot>
+                  <servletMappings>
+                    <httpd:ServletMapping>
+                      <servletName>main
+                      </servletName>
+                      <URLPattern>*.html
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                    <httpd:ServletMapping>
+                      <servletName>main
+                      </servletName>
+                      <URLPattern>*.webui
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                  </servletMappings>
+                  <servletHolders>
+                    <httpd:ServletHolder>
+                      <servletName>main
+                      </servletName>
+                      <dataURI>FileServlet.xml
+                      </dataURI>
+                    </httpd:ServletHolder>
+                  </servletHolders>
+                </httpd:SimpleHttpServiceContext>
+              </context>
+            </httpd:HostMapping>
+            <httpd:HostMapping>
+              <hostNames>names-ui.test
+              </hostNames>
+              <context>
+                <httpd:SimpleHttpServiceContext>
+                  <documentRoot>out
+                  </documentRoot>
+                  <servletMappings>
+                    <httpd:ServletMapping>
+                      <servletName>main
+                      </servletName>
+                      <URLPattern>/
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                  </servletMappings>
+                  <servletHolders>
+                    <httpd:ServletHolder>
+                      <servletName>main
+                      </servletName>
+                      <servletClass>spiralcraft.servlet.webui.UIServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
+                  </servletHolders>
+                </httpd:SimpleHttpServiceContext>
+              </context>
+            </httpd:HostMapping>
             <httpd:HostMapping>
               <hostNames>off.test
               </hostNames>
@@ -624,6 +709,9 @@
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <ht:PublishedFolderTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:RequestPathTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <nt:DomainKeyTest

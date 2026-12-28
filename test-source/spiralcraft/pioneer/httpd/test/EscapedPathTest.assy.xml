@@ -22,52 +22,22 @@
     </test:Assertion>
 
     <test:Assertion>
-      <name>an encoded slash gives no file
+      <name>a percent sign is a part of a file's name
       </name>
       <subjectX>[@ht:RawClient].@body
           (47180,"GET","off.test","/review/?real=/guarded%2Fpage.webui")
       </subjectX>
-      <testX>.contains("no file;")
+      <testX>.contains("file guarded%2Fpage.webui;")
       </testX>
     </test:Assertion>
 
     <test:Assertion>
-      <name>an encoded slash in lower case gives no file
-      </name>
-      <subjectX>[@ht:RawClient].@body
-          (47180,"GET","off.test","/review/?real=/guarded%2fpage.webui")
-      </subjectX>
-      <testX>.contains("no file;")
-      </testX>
-    </test:Assertion>
-
-    <test:Assertion>
-      <name>an encoded NUL gives no file
-      </name>
-      <subjectX>[@ht:RawClient].@body
-          (47180,"GET","off.test","/review/?real=/page%00.webui")
-      </subjectX>
-      <testX>.contains("no file;")
-      </testX>
-    </test:Assertion>
-
-    <test:Assertion>
-      <name>an encoded space gives a file
+      <name>so it is before 20
       </name>
       <subjectX>[@ht:RawClient].@body
           (47180,"GET","off.test","/review/?real=/open%20page.webui")
       </subjectX>
-      <testX>.contains("file open page.webui;")
-      </testX>
-    </test:Assertion>
-
-    <test:Assertion>
-      <name>an encoded percent sign before 2F gives a file
-      </name>
-      <subjectX>[@ht:RawClient].@body
-          (47180,"GET","off.test","/review/?real=/a%252Fb.html")
-      </subjectX>
-      <testX>.contains("file a%2Fb.html;")
+      <testX>.contains("file open%20page.webui;")
       </testX>
     </test:Assertion>
 
@@ -87,7 +57,7 @@
       <subjectX>[@ht:RawClient].@head
           (false,47180,"GET","ui.test","/guarded%2Fpage.webui")
       </subjectX>
-      <testX>.startsWith("HTTP/1.1 400")
+      <testX>.contains("/signin")
       </testX>
     </test:Assertion>
 
@@ -97,7 +67,7 @@
       <subjectX>[@ht:RawClient].@head
           (false,47180,"GET","ui.test","/guarded%2fpage.webui")
       </subjectX>
-      <testX>.startsWith("HTTP/1.1 400")
+      <testX>.contains("/signin")
       </testX>
     </test:Assertion>
 
@@ -107,7 +77,7 @@
       <subjectX>[@ht:RawClient].@head
           (false,47180,"GET","ui.test","/guarded%2Fpage")
       </subjectX>
-      <testX>.startsWith("HTTP/1.1 400")
+      <testX>.contains("/signin")
       </testX>
     </test:Assertion>
 

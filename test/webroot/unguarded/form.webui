@@ -1,0 +1,3 @@
+<%h:Form
+  tgns:h="class:/spiralcraft/servlet/webui/components/html/"
+%>a form<%/h:Form%>

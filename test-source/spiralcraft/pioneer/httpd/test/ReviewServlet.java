@@ -16,6 +16,8 @@ package spiralcraft.pioneer.httpd.test;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.URL;
 
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
@@ -37,6 +39,11 @@ import javax.servlet.http.HttpServletResponse;
  *
  * <p>For EscapedPathTest.assy.xml, "?real=PATH" tells whether the context
  *   gives a file for a path, and the file's name.
+ * </p>
+ *
+ * <p>For RequestPathTest.assy.xml, "?paths" gives the servlet path, the path
+ *   info and the URI of the request, and "?resource=PATH" tells whether the
+ *   context gives a resource for a path. "(NUL)" stands for that character.
  * </p>
  */
 public class ReviewServlet
@@ -84,15 +91,36 @@ public class ReviewServlet
       { dispatcher.include(request,response);
       }
     }
+    else if ("paths".equals(query))
+    {
+      response.setCharacterEncoding("UTF-8");
+      response.getWriter().print
+        ("["+request.getServletPath()+"]["+request.getPathInfo()+"]["
+        +request.getRequestURI()+"]"
+        );
+    }
     else if (query!=null && query.startsWith("real="))
     {
       String realPath
-        =getServletContext().getRealPath(query.substring("real=".length()));
+        =getServletContext().getRealPath
+          (query.substring("real=".length()).replace("(NUL)","\0"));
       response.getWriter().print
         (realPath==null
         ?"no file;"
         :"file "+new File(realPath).getName()+";"
         );
+    }
+    else if (query!=null && query.startsWith("resource="))
+    {
+      URL resource
+        =getServletContext().getResource
+          (query.substring("resource=".length()));
+      try (InputStream in=resource.openStream())
+      { response.getWriter().print("a resource;");
+      }
+      catch (IOException x)
+      { response.getWriter().print("no resource;");
+      }
     }
     else
     {

@@ -1,0 +1,391 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd one path for filters, constraints and servlets
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>a folder's filter in the root site holds a page by any spelling
+      </name>
+      <subjectX>[@ht:SpellingCheck].@notAnswered
+          ("ui.test","","guarded","page.webui","/signin")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>so it does a plain file in the root site
+      </name>
+      <subjectX>[@ht:SpellingCheck].@notAnswered
+          ("ui.test","","guarded","no-such.html","/signin")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a mapped filter of the root site runs for any spelling
+      </name>
+      <subjectX>[@ht:SpellingCheck].@notAnswered
+          ("dispatch.test","","admin","users","X-Marked: yes")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a constraint of the root site holds for any spelling
+      </name>
+      <subjectX>[@ht:SpellingCheck].@notAnswered
+          ("dispatch.test","","secure","x","Location: https://")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>WEB-INF of the root site is refused by any spelling
+      </name>
+      <subjectX>[@ht:SpellingCheck].@notAnswered
+          ("off.test","","WEB-INF","private.html","HTTP/1.1 403")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a folder's filter in a site under a path holds a page by any spelling
+      </name>
+      <subjectX>[@ht:SpellingCheck].@notAnswered
+          ("ui.test","/app","guarded","page.webui","/signin")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>so it does a plain file in a site under a path
+      </name>
+      <subjectX>[@ht:SpellingCheck].@notAnswered
+          ("ui.test","/app","guarded","no-such.html","/signin")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a mapped filter of a site under a path runs for any spelling
+      </name>
+      <subjectX>[@ht:SpellingCheck].@notAnswered
+          ("dispatch.test","/app","admin","users","X-Marked: yes")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a constraint of a site under a path holds for any spelling
+      </name>
+      <subjectX>[@ht:SpellingCheck].@notAnswered
+          ("dispatch.test","/app","login","x","Location: https://")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>WEB-INF of a site under a path is refused by any spelling
+      </name>
+      <subjectX>[@ht:SpellingCheck].@notAnswered
+          ("alias.test","/app","WEB-INF","private.html","HTTP/1.1 403")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a page is served by any spelling
+      </name>
+      <subjectX>[@ht:SpellingCheck].@notAnswered
+          ("ui.test","","unguarded","page.webui","HTTP/1.1 200")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a folder whose name has to be encoded is guarded
+      </name>
+      <subjectX>[@ht:SpellingCheck].@notAnswered
+          ("ui.test","","guarded%232","page.webui","/signin")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>files whose names have to be encoded are served by the file servlet
+      </name>
+      <subjectX>[@ht:SpellingCheck].@namesNotServed("names-file.test")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>files whose names have to be encoded are served by a servlet for their type
+      </name>
+      <subjectX>[@ht:SpellingCheck].@namesNotServed("names-type.test")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>files and pages whose names have to be encoded are served by the page servlet
+      </name>
+      <subjectX>[@ht:SpellingCheck].@namesNotServed("names-ui.test")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a servlet gets the path info decoded, and the URI as sent
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/a%20b?paths")
+      </subjectX>
+      <testX>.contains("[/review][/a b][/review/a%20b]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an encoded slash reaches it
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/a%2Fb?paths")
+      </subjectX>
+      <testX>.contains("[/review][/a/b][/review/a%2Fb]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an empty segment of the path info reaches it
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/http://x//y?paths")
+      </subjectX>
+      <testX>.contains("[/review][/http://x//y][/review/http://x//y]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>one before the servlet path does not
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","//review/a?paths")
+      </subjectX>
+      <testX>.contains("[/review][/a][//review/a]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a parent segment is resolved
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/a/../b?paths")
+      </subjectX>
+      <testX>.contains("[/review][/b][/review/a/../b]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>so is one that an encoded slash made
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/a%2F..%2Fb?paths")
+      </subjectX>
+      <testX>.contains("[/review][/b][/review/a%2F..%2Fb]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>what is not UTF-8 is not refused
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/%E9?paths")
+      </subjectX>
+      <testX>.contains("[/review/%E9]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an encoded question mark is a part of the path
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/a%3Fb?paths")
+      </subjectX>
+      <testX>.contains("[/review][/a?b][/review/a%3Fb]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a redirect to a folder's address stays on this host
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","//elsewhere.test/..")
+      </subjectX>
+      <testX>.contains("Location: /elsewhere.test/..")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>so it does with an encoded slash
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","//elsewhere.test/..%2F")
+      </subjectX>
+      <testX>.contains("Location: /elsewhere.test/..")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and from the page servlet
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","ui.test","//elsewhere.test/..")
+      </subjectX>
+      <testX>.contains("Location: /elsewhere.test/..")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a NUL reaches it
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/a%00b?paths")
+      </subjectX>
+      <testX>.contains("[/review/a%00b]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and names no file
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/?real=/a(NUL)b")
+      </subjectX>
+      <testX>.contains("no file;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an empty segment is not a level to go up from
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/?real=/a//../../outside.txt")
+      </subjectX>
+      <testX>.contains("no file;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a resource is found by its plain name
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/?resource=/published/a%b.html")
+      </subjectX>
+      <testX>.contains("a resource;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a relative dispatch goes on from a folder whose name has to be encoded
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/a%23b/c?include=x")
+      </subjectX>
+      <testX>.contains("reached /review/a%23b/x;")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the query of a dispatch is not a part of the path
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/review/?include=/review/y?u=/../../z")
+      </subjectX>
+      <testX>.contains("reached /review/y")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the root is listed for only empty segments
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","//")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a published file whose name has to be encoded is served
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","off.test","/published/a%25b.html")
+      </subjectX>
+      <testX>.contains("a published page")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and one that does not exist is not found
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","off.test","/published/no%25such.html")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a page of the code base whose name has to be encoded is served
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","ui.test","/paged%232/a%25b")
+      </subjectX>
+      <testX>.contains("a mapped page")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the redirect to such a folder encodes its name
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","ui.test","/paged%232")
+      </subjectX>
+      <testX>.contains("/paged%232/")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a form of a page is sent to this host
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","ui.test","//elsewhere.test/../unguarded/form.webui")
+      </subjectX>
+      <testX>.contains("action=\"/elsewhere.test/../unguarded/form.webui?")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

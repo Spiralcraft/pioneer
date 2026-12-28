@@ -61,6 +61,7 @@ import java.net.URI;
 import java.net.URL;
 import java.net.MalformedURLException;
 
+import spiralcraft.servlet.kit.RequestPath;
 import spiralcraft.util.IteratorEnumeration;
 import spiralcraft.util.Path;
 import spiralcraft.util.URIUtil;
@@ -82,7 +83,6 @@ import spiralcraft.log.ClassLog;
 import spiralcraft.log.Level;
 import spiralcraft.pioneer.io.Governer;
 import spiralcraft.pioneer.io.SimpleGoverner;
-import spiralcraft.text.html.URLEncoder;
 import spiralcraft.time.Clock;
 import spiralcraft.pioneer.util.ThrowableUtil;
 import spiralcraft.pioneer.security.servlet.ServletAuthenticator;
@@ -108,25 +108,11 @@ public class SimpleHttpServiceContext
   //  =SimpleHttpServiceContext.class.getName();
 
   /**
-   * A "." or ".." segment in a request path, plain or percent-encoded
+   * A "." or ".." segment in the path of a dispatch, plain or
+   *   percent-encoded
    */
   private static final Pattern DOT_SEGMENT
     =Pattern.compile("/(\\.|%2[eE]){1,2}(/|$)");
-
-  /**
-   * The percent-encoded form of a letter, a digit or one of "-._~", none
-   *   of which ever needs encoding in a URI
-   */
-  private static final Pattern NEEDLESS_ENCODING
-    =Pattern.compile
-      ("%(3[0-9]|[46][1-9a-fA-F]|[57][0-9aA]|2[dDeE]|5[fF]|7[eE])");
-
-  /**
-   * The escapes of characters which no file name can hold, "/" and NUL.
-   *   Decoded, the first would turn a name into a folder and a name, which
-   *   filters and constraints, comparing the path as sent, do not see.
-   */
-  private static final String[] UNTRANSLATABLE_ESCAPES={"2F","00"};
 
   private File _docRootDir;
   private URI _docRootURI;
@@ -629,34 +615,14 @@ public class SimpleHttpServiceContext
     {
       // Filtering specific to end-client requests
       
-      if (request.getRequestURI().indexOf('%')>=0
-          && NEEDLESS_ENCODING.matcher(request.getRequestURI()).find()
-          )
-      {
-        // Filters and constraints compare the path as sent, and would
-        //   miss a name written this way
-        response.sendError(400);
-        return false;
-      }
-
-      if (DOT_SEGMENT.matcher(request.getRequestURI()).find())
-      {
-        // Would name a file outside the document root, or in WEB-INF
-        response.sendError(400);
-        return false;
-      }
-
-      String path=request.getRequestURI()
-        .substring(request.getContextPath().length());
-      if (path.indexOf('%')>=0)
-      { path=URLEncoder.decode(path);
-      }
-      if (path==null)
+      if (request.isMalformed())
       {
         // Undecodable
         response.sendError(400);
         return false;
       }
+
+      String path=request.getMatchPath(request.getContextPath());
       if (path.startsWith("/WEB-INF"))
       { 
         response.sendError(403);
@@ -688,11 +654,10 @@ public class SimpleHttpServiceContext
     {
       // A parent context checks a request to its child too, so this takes off
       //   the path of this context, not that of the request's
-      String relativeURI
-        =request.getRequestURI().substring(_contextPath.length());
+      String relativePath=request.getMatchPath(_contextPath);
       for (SecurityConstraint constraint: securityConstraints)
       { 
-        if (constraint.matches(request.getMethod(),relativeURI))
+        if (constraint.matches(request.getMethod(),relativePath))
         {
           if (constraint.getRequireSecureChannel())
           { 
@@ -1246,7 +1211,10 @@ public class SimpleHttpServiceContext
     { 
       // XXX: We need to make sure the VFS package is registered as
       //   a URLStreamHandlerFactory for this case to work
-      ret=_docRootURI.resolve(name.substring(1)).toURL();
+      ret
+        =_docRootURI.resolve
+          (RequestPath.reference(RequestPath.match(name).substring(1)))
+          .toURL();
     }
     
     if (debugSettings.getDebugAPI())
@@ -1282,39 +1250,33 @@ public class SimpleHttpServiceContext
 	/**
 	 * Return the physical path that corresponds to
 	 *   a server path. The specified path parameter is always interpreted as
-	 *   relative to this context, as sent, with its escapes. Null if it names
-	 *   no file that could be in this context.
+	 *   relative to this context, and is decoded, as getServletPath() and
+	 *   getPathInfo() are: a "%" is a part of a name. Null if it names no file
+	 *   that could be in this context.
 	 */
 	@Override
-  public String getRealPath(String rawUri)
+  public String getRealPath(String path)
   { 
 	  if (_docRootDir==null)
 	  { 
       if (debugSettings.getDebugAPI())
       { 
-        log.fine("getRealPath("+rawUri+") returned null- "
+        log.fine("getRealPath("+path+") returned null- "
                  +"no document root dir configured"
             );
       }
 	    return null;
 	  }
 	  
-	  if (rawUri==null)
+	  if (path==null)
 	  { return null;
 	  }
-    String uri=URLEncoder.decode(rawUri);
-    if (uri==null)
+    if (path.indexOf('\0')>=0)
     { 
-      log.log(Level.WARNING,"Undecodable URI "+rawUri);
+      // No file has a NUL in its name
       return null;
     }
-    if (URIUtil.hasEscape(rawUri,UNTRANSLATABLE_ESCAPES))
-    {
-      if (debugSettings.getDebugAPI())
-      { log.fine("getRealPath("+rawUri+") names no file and returned null");
-      }
-      return null;
-    }
+    String uri=path;
     if (uri.length()>0 && uri.charAt(0)=='/')
     { uri=uri.substring(1);
     }
@@ -1332,14 +1294,14 @@ public class SimpleHttpServiceContext
       { realPath=realPath+File.separator;
       }
       if (debugSettings.getDebugAPI())
-      { log.fine("getRealPath("+rawUri+") returned "+realPath);
+      { log.fine("getRealPath("+path+") returned "+realPath);
       }
       return realPath;
     }
     else
     { 
       if (debugSettings.getDebugAPI())
-      { log.fine("getRealPath("+rawUri+") is not bounded and returned null");
+      { log.fine("getRealPath("+path+") is not bounded and returned null");
       }
       return null;
     }
@@ -1397,6 +1359,9 @@ public class SimpleHttpServiceContext
         else if (i>=1 && chars[i-1]=='.')
         { // Current dir
         }
+        else if (chars[i-1]=='/')
+        { // Empty, not a level
+        }
         else
         { balance++;
         }
@@ -1433,8 +1398,7 @@ public class SimpleHttpServiceContext
     { endChain=_parentContext.chainGlobalFilters(request,endChain);
     }
     
-    String relativeURI
-      =request.getRequestURI().substring(request.getContextPath().length());
+    String relativePath=request.getMatchPath(request.getContextPath());
     
     if (_filterMappings!=null)
     {
@@ -1442,7 +1406,7 @@ public class SimpleHttpServiceContext
       { 
         if (mapping.isGlobal()
             && mapping.matchesDispatch(request.getSource())
-            && mapping.matchesPattern(relativeURI)
+            && mapping.matchesPattern(relativePath)
            )
         { 
           SimpleFilterChain next
@@ -1462,15 +1426,14 @@ public class SimpleHttpServiceContext
     throws ServletException
   { 
     
-    String relativeURI
-      =request.getRequestURI().substring(request.getContextPath().length());
+    String relativePath=request.getMatchPath(request.getContextPath());
     
     if (_filterMappings!=null)
     {
       for (FilterMapping mapping : _filterMappings)
       { 
         if (mapping.matchesDispatch(request.getSource())
-            && mapping.matchesPattern(relativeURI)
+            && mapping.matchesPattern(relativePath)
            )
         { 
           SimpleFilterChain next
@@ -1559,10 +1522,10 @@ public class SimpleHttpServiceContext
     } 
     
     String servletName=null;
-    String pathInfo=request.getPathInfo();
-    if (pathInfo!=null)
+    String matchPath=request.getMatchPath(request.getContextPath());
+    if (!matchPath.isEmpty())
     {
-      Path path=new Path(pathInfo,'/').trim();
+      Path path=new Path(matchPath,'/').trim();
       String pathString=null;
       
       while (path.size()>0
@@ -1613,19 +1576,14 @@ public class SimpleHttpServiceContext
     //   as a default whether or not we find a preset servlet.
     
     
-    String realPath;
-    if (request.getPathInfo()!=null)
-    { realPath=getRealPath(request.getPathInfo());
-    }
-    else
-    { realPath=getRealPath("/");
-    }
+    String realPath=getRealPath(matchPath.isEmpty()?"/":matchPath);
     
     if (realPath!=null)
     { return getServletChainForRealPath(request,realPath);
     }
     else
-    { return getServletChainForVirtualPath(request,request.getPathInfo());
+    { return getServletChainForVirtualPath
+        (request,matchPath.isEmpty()?null:matchPath);
     }
   }
   
@@ -1648,12 +1606,13 @@ public class SimpleHttpServiceContext
     if (isDirectory(realPath))
     { 
             
+      String matchPath=request.getMatchPath(request.getContextPath());
       String uri=null;
       if (_welcomeFileList!=null)
       { 
         for (String filename : _welcomeFileList)
         { 
-          uri=checkFilesystemCompletion(request.getPathInfo(),filename);
+          uri=checkFilesystemCompletion(matchPath,filename);
           if (uri!=null)
           { break;
           }
@@ -1666,13 +1625,13 @@ public class SimpleHttpServiceContext
         if (_defaultUriCompletion!=null)
         { 
           uri=checkFilesystemCompletion
-            (request.getPathInfo(),_defaultUriCompletion);
+            (matchPath,_defaultUriCompletion);
         }
         if (uri==null)
-        { uri=checkFilesystemCompletion(request.getPathInfo(),"index.html");
+        { uri=checkFilesystemCompletion(matchPath,"index.html");
         }
         if (uri==null)
-        { uri=checkFilesystemCompletion(request.getPathInfo(),"index.htm");
+        { uri=checkFilesystemCompletion(matchPath,"index.htm");
         }
       }
       
@@ -1682,9 +1641,9 @@ public class SimpleHttpServiceContext
         { log.fine("Rewriting request URI for default completion "+uri);
         }
         // Use determined uri completion.
-        request.updateURI(request.getContextPath()+uri.toString());
+        request.updateURI(request.getContextPath()+RequestPath.encode(uri));
         request.updateContextPath(getContextPath());
-        realPath=getRealPath(request.getPathInfo());
+        realPath=getRealPath(uri);
       }
 
       
@@ -1835,7 +1794,7 @@ public class SimpleHttpServiceContext
   
   private String checkFilesystemCompletion(String servletPath,String completion)
   {
-    if (servletPath==null)
+    if (servletPath.isEmpty())
     { servletPath="/";
     }
     

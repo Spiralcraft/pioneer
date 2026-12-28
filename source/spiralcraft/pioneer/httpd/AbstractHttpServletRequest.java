@@ -38,6 +38,7 @@ import spiralcraft.log.Level;
 import spiralcraft.log.ClassLog;
 import spiralcraft.net.mime.ContentTypeHeader;
 
+import spiralcraft.servlet.kit.RequestPath;
 import spiralcraft.time.Clock;
 
 
@@ -92,6 +93,9 @@ public abstract class AbstractHttpServletRequest
 	protected String _pathTranslated;
 	protected String _queryString;
 	protected String _requestURI;
+  private String _requestPath;
+  private String _matchPath;
+  private boolean _malformed;
   protected VariableManager _query;
   protected VariableManager _post;
 	protected String _servletPath;
@@ -130,6 +134,7 @@ public abstract class AbstractHttpServletRequest
     _pathTranslated=null;
     _queryString=null;
     _requestURI=null;
+    resolvePath();
     _query=null;
     _post=null;
     _servletPath="";
@@ -178,7 +183,10 @@ public abstract class AbstractHttpServletRequest
       if (getPathInfo()!=null)
       { path+=getPathInfo();
       }
-      uri=path.isEmpty()?"/"+uri:path.substring(0,path.lastIndexOf('/')+1)+uri;
+      uri
+        =path.isEmpty()
+        ?"/"+uri
+        :RequestPath.encode(path.substring(0,path.lastIndexOf('/')+1))+uri;
     }
     return _context.getRequestDispatcher(uri);
   }
@@ -268,6 +276,7 @@ public abstract class AbstractHttpServletRequest
   public void updateURI(String uri)
   { 
     _requestURI=uri;
+    resolvePath();
     _pathTranslated=null;
     _pathInfo=null;
     calcPathInfo();
@@ -594,12 +603,61 @@ public abstract class AbstractHttpServletRequest
 	  //   query string and will start with a "/" character.
 	  // This method returns null if there was no extra path information. 
 	  
-	  _pathInfo=_requestURI.substring
-	    (_contextPath.length()+_servletPath.length());
-	  if (_pathInfo.length()==0)
-	  { _pathInfo=null;
-	  }
+	  // An empty segment within the context or servlet path, as in
+	  //   "//context/x", is not a part of the path info.
+
+	  String prefix=_contextPath+_servletPath;
+	  String path=_requestPath.startsWith(prefix)?_requestPath:_matchPath;
+	  _pathInfo
+	    =path.startsWith(prefix) && path.length()>prefix.length()
+	    ?path.substring(prefix.length())
+	    :null;
 	}
+
+  /**
+   * Computes the forms of the path of the URI, to be called whenever it is
+   *   set. A dispatched request can have its query in its URI, where it stays.
+   */
+  protected void resolvePath()
+  {
+    _requestPath=null;
+    _matchPath=null;
+    _malformed=false;
+    if (_requestURI!=null)
+    {
+      int pos=_requestURI.indexOf('?');
+      String raw=pos<0?_requestURI:_requestURI.substring(0,pos);
+      String query=pos<0?"":_requestURI.substring(pos);
+      String path=RequestPath.decode(raw);
+      if (path==null)
+      {
+        _malformed=true;
+        path=raw;
+      }
+      _requestPath=path+query;
+      _matchPath=RequestPath.match(path)+query;
+    }
+  }
+
+  /**
+   * Whether the URI has a "%" that does not begin an escape. The path is then
+   *   the URI as it is.
+   */
+  boolean isMalformed()
+  { return _malformed;
+  }
+
+  /**
+   * The path of the request within a context, decoded and in the form to
+   *   match (see RequestPath): what filters and constraints judge, and what
+   *   servlets and files are found by.
+   *
+   * @param contextPath The path of the context of this request, or of one
+   *   above it
+   */
+  public String getMatchPath(String contextPath)
+  { return _matchPath.substring(contextPath.length());
+  }
 
   protected synchronized void ensureParameters()
   {
