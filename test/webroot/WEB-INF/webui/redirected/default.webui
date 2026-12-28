@@ -1,0 +1,3 @@
+<%@doclet
+  tgns:w="class:/spiralcraft/servlet/webui/components/"
+%><%w:Redirect redirectURI="/signin"/%>content of a redirected page<%/@doclet%>

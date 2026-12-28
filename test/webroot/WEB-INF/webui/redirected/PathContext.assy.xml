@@ -1,0 +1,6 @@
+<af:PathContext
+  xmlns:af="class:/spiralcraft/servlet/autofilter/"
+  >
+  <handleAllRequests>true
+  </handleAllRequests>
+</af:PathContext>

@@ -1,0 +1,67 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd a page that redirects never gives its content
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!--
+    Against the server of test/Test.assy.xml, and the page "redirected" of
+    its webui folder, which has content after its Redirect.
+  -->
+  <sequence>
+    <test:Assertion>
+      <name>a page with a Redirect redirects
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","ui.test","/redirected/page")
+      </subjectX>
+      <testX>.contains("Location: http://ui.test/signin")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and does not give its content
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","ui.test","/redirected/page")
+      </subjectX>
+      <testX>.contains("content of a redirected page")==false
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor by an address that can not be a URI
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","ui.test","/redirected/a|b")
+      </subjectX>
+      <testX>.contains("content of a redirected page")==false
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor by a host name that can not be in one
+      </name>
+      <subjectX>[@ht:RawClient].@body
+          (47180,"GET","ui|odd.test","/redirected/page")
+      </subjectX>
+      <testX>.contains("content of a redirected page")==false
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>which fails
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","ui|odd.test","/redirected/page")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 500")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

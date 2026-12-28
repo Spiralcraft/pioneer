@@ -104,6 +104,9 @@
             <httpd:HostMapping>
               <hostNames>ui.test
               </hostNames>
+              <!-- For RedirectTest: a name that can not be in a URI -->
+              <hostNames>ui|odd.test
+              </hostNames>
               <context>
                 <httpd:MultiAliasHttpServiceContext>
                   <documentRoot>webroot
@@ -615,6 +618,9 @@
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <ht:PlaceStartTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:RedirectTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <ht:PublishedFolderTest
