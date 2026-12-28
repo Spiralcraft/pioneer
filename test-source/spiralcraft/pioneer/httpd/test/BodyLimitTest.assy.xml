@@ -11,8 +11,8 @@
 
   <!--
     Against the server of test/Test.assy.xml: body.test accepts 3000 bytes, and
-    forms of 1000, at 50 bytes a second after 1 second; /more in it accepts
-    5000 of each, /same has no setting, and /unlimited has no limit.
+    forms of 1000 and of 3 fields, at 50 bytes a second after 1 second; /more in
+    it accepts 5000 of each, and 4 fields, /same has no setting, and /unlimited has no limit.
   -->
   <sequence>
     <test:Assertion>
@@ -133,9 +133,9 @@
     </test:Assertion>
 
     <test:Assertion>
-      <name>the values beside a file can be as large as a form, and the file larger
+      <name>the values beside a file, with 176 bytes of headers, can be as large as a form, and the file larger
       </name>
-      <subjectX>[@ht:BodyLimitCheck].@values("/unguarded/page.webui",600,400,1500)
+      <subjectX>[@ht:BodyLimitCheck].@values("/unguarded/page.webui",600,224,1500)
       </subjectX>
       <testX>.startsWith("HTTP/1.1 200")
       </testX>
@@ -144,7 +144,7 @@
     <test:Assertion>
       <name>but not larger, together
       </name>
-      <subjectX>[@ht:BodyLimitCheck].@values("/unguarded/page.webui",600,401,0)
+      <subjectX>[@ht:BodyLimitCheck].@values("/unguarded/page.webui",600,225,0)
       </subjectX>
       <testX>.startsWith("HTTP/1.1 413")
       </testX>
@@ -165,6 +165,114 @@
       <subjectX>[@ht:BodyLimitCheck].@values("/unlimited/unguarded/page.webui",4000,0,0)
       </subjectX>
       <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a form can have the largest number of fields
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@fields("body.test","/unguarded/page.webui",3)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and not one more
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@fields("body.test","/unguarded/page.webui",4)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 413")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>files count as fields
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@parts("/unguarded/page.webui",3)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>so one file more is too many
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@parts("/unguarded/page.webui",4)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 413")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a site under a path can accept more fields
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@fields("body.test","/more/unguarded/page.webui",4)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>or has the number of the one above it
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@fields("body.test","/same/unguarded/page.webui",4)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 413")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>or any number
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@fields("body.test","/unlimited/unguarded/page.webui",10001)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and so for parts
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@parts("/unlimited/unguarded/page.webui",200)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>without a setting it is 10000
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@fields("ui.test","/unguarded/page.webui",10000)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and one more is refused
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@fields("ui.test","/unguarded/page.webui",10001)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 413")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>getParameter gives a field
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@fields("body.test","/parameter",3)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and fails where there are too many, each time
+      </name>
+      <subjectX>[@ht:BodyLimitCheck].@fields("body.test","/parameter",4)
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 202")
       </testX>
     </test:Assertion>
 

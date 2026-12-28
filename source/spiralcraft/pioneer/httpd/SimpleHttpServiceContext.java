@@ -206,11 +206,13 @@ public class SimpleHttpServiceContext
 
   private static final long DEFAULT_MAX_REQUEST_BODY_SIZE=100000000L;
   private static final long DEFAULT_MAX_FORM_SIZE=10000000L;
+  private static final int DEFAULT_MAX_FORM_FIELDS=10000;
   private static final int DEFAULT_MIN_REQUEST_BODY_RATE=500;
   private static final int DEFAULT_REQUEST_BODY_GRACE_SECONDS=20;
 
   private Long maxRequestBodySize;
   private Long maxFormSize;
+  private Integer maxFormFields;
   private Integer minRequestBodyRate;
   private Integer requestBodyGraceSeconds;
   
@@ -2710,8 +2712,9 @@ public class SimpleHttpServiceContext
   /**
    * <p>The largest form accepted, in bytes, and so any other text, such as
    *   JSON: these are held in memory. In a multipart request, it holds for the
-   *   values which are not files. No limit but that of the body if 0. Unset, a
-   *   context follows its parent, and 10,000,000 bytes is the default.
+   *   values which are not files, and the headers of all parts. No limit but
+   *   that of the body if 0. Unset, a context follows its parent, and
+   *   10,000,000 bytes is the default.
    * </p>
    */
   public void setMaxFormSize(long bytes)
@@ -2726,6 +2729,26 @@ public class SimpleHttpServiceContext
       :_parentContext!=null
       ?_parentContext.getMaxFormSize()
       :DEFAULT_MAX_FORM_SIZE;
+  }
+
+  /**
+   * <p>The most fields accepted in a form, since each takes far more memory
+   *   than its text. In a multipart request, a file counts as one. No limit if
+   *   0. Unset, a context follows its parent, and 10,000 is the default.
+   * </p>
+   */
+  public void setMaxFormFields(int fields)
+  { this.maxFormFields=fields;
+  }
+
+  @Override
+  public int getMaxFormFields()
+  {
+    return maxFormFields!=null
+      ?maxFormFields
+      :_parentContext!=null
+      ?_parentContext.getMaxFormFields()
+      :DEFAULT_MAX_FORM_FIELDS;
   }
 
   /**
@@ -2832,10 +2855,15 @@ public class SimpleHttpServiceContext
       return false;
     }
 
-    if (contentType.startsWith("multipart/"))
+    if (contentType.startsWith("multipart/")
+        || contentType.startsWith("application/x-www-form-urlencoded")
+       )
     {
-      // Its values are told from its files only when it is read
+      // Its fields are counted, and the values of a multipart form told from
+      //   its files, only when it is read
       request.setAttribute(FormLimit.ATTRIBUTE_NAME,Long.valueOf(maxFormSize));
+      request.setAttribute
+        (FormLimit.FIELDS_ATTRIBUTE_NAME,Integer.valueOf(getMaxFormFields()));
     }
 
     request.limitBodyRate

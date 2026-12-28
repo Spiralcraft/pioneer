@@ -67,6 +67,35 @@ public class BodyLimitCheck
   }
 
   /**
+   * <p>Post a form of this many fields
+   * </p>
+   */
+  public static String fields(String host,String path,int count)
+    throws Exception
+  {
+    String body="a=1"+"&a=1".repeat(count-1);
+    return send(host,path,FORM,body.length(),body,body.length(),0);
+  }
+
+  /**
+   * <p>Post a multipart form of this many parts, the last one a file
+   * </p>
+   */
+  public static String parts(String path,int count)
+    throws Exception
+  {
+    String part="--XX\r\nContent-Disposition: form-data; name=\"a\"";
+    String body
+      =(part+"\r\n\r\n1\r\n").repeat(count-1)
+      +part+"; filename=\"f.txt\"\r\nContent-Type: text/plain\r\n\r\n1\r\n"
+      +"--XX--\r\n";
+    return send
+      ("body.test",path,"multipart/form-data; boundary=XX",body.length()
+      ,body,body.length(),0
+      );
+  }
+
+  /**
    * <p>Give the size of a form in the head, and send none of it
    * </p>
    */

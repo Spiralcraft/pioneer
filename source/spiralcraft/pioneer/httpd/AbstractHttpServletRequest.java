@@ -36,8 +36,10 @@ import javax.servlet.RequestDispatcher;
 
 import spiralcraft.log.Level;
 import spiralcraft.log.ClassLog;
+import spiralcraft.net.http.FormTooLargeException;
 import spiralcraft.net.mime.ContentTypeHeader;
 
+import spiralcraft.servlet.kit.FormLimit;
 import spiralcraft.servlet.kit.RequestPath;
 import spiralcraft.time.Clock;
 
@@ -98,6 +100,7 @@ public abstract class AbstractHttpServletRequest
   private boolean _malformed;
   protected VariableManager _query;
   protected VariableManager _post;
+  private FormTooLargeException _postFailure;
 	protected String _servletPath;
 	protected String _contextPath;
   protected final HashMap<String,Object> _attributes
@@ -137,6 +140,7 @@ public abstract class AbstractHttpServletRequest
     resolvePath();
     _query=null;
     _post=null;
+    _postFailure=null;
     _servletPath="";
     _contextPath="";
     _contentType=null;
@@ -675,6 +679,12 @@ public abstract class AbstractHttpServletRequest
   private synchronized void ensurePost()
   {
     
+    if (_postFailure!=null)
+    { 
+      // The body has been read, so it can not be tried again
+      throw new IllegalStateException(_postFailure.getMessage(),_postFailure);
+    }
+
     if (_post==null)
     {
       if (getContentType()!=null
@@ -689,10 +699,16 @@ public abstract class AbstractHttpServletRequest
                 (getContentLength()
                 ,getInputStream()
                 ,_characterEncoding!=null?Charset.forName(_characterEncoding):UTF_8
+                ,FormLimit.fieldsOf(this)
                 );
           if (getDebugSettings().getDebugService())
           { _log.log(Level.DEBUG,"Read post: ["+_post.toString()+"]");
           }
+        }
+        catch (FormTooLargeException x)
+        {
+          _postFailure=x;
+          throw new IllegalStateException(x.getMessage(),x);
         }
         catch (IOException x)
         { 

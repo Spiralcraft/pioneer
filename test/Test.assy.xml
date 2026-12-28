@@ -297,11 +297,19 @@
                   </maxRequestBodySize>
                   <maxFormSize>1000
                   </maxFormSize>
+                  <maxFormFields>3
+                  </maxFormFields>
                   <minRequestBodyRate>50
                   </minRequestBodyRate>
                   <requestBodyGraceSeconds>1
                   </requestBodyGraceSeconds>
                   <servletMappings>
+                    <httpd:ServletMapping>
+                      <servletName>parameter
+                      </servletName>
+                      <URLPattern>/parameter/*
+                      </URLPattern>
+                    </httpd:ServletMapping>
                     <httpd:ServletMapping>
                       <servletName>ui
                       </servletName>
@@ -310,6 +318,12 @@
                     </httpd:ServletMapping>
                   </servletMappings>
                   <servletHolders>
+                    <httpd:ServletHolder>
+                      <servletName>parameter
+                      </servletName>
+                      <servletClass>spiralcraft.pioneer.httpd.test.ParameterServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
                     <httpd:ServletHolder>
                       <servletName>ui
                       </servletName>
@@ -329,6 +343,8 @@
                           </maxRequestBodySize>
                           <maxFormSize>5000
                           </maxFormSize>
+                          <maxFormFields>4
+                          </maxFormFields>
                           <servletMappings>
                             <httpd:ServletMapping>
                               <servletName>ui
@@ -385,6 +401,8 @@
                           </maxRequestBodySize>
                           <maxFormSize>0
                           </maxFormSize>
+                          <maxFormFields>0
+                          </maxFormFields>
                           <minRequestBodyRate>0
                           </minRequestBodyRate>
                           <servletMappings>

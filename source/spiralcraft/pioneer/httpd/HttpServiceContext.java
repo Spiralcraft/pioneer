@@ -195,6 +195,12 @@ public interface HttpServiceContext
   long getMaxFormSize();
 
   /**
+   * <p>The most fields of a form, or 0 for no limit.
+   * </p>
+   */
+  int getMaxFormFields();
+
+  /**
    * <p>The slowest rate of a request body in bytes per second, or 0 for no
    *   limit.
    * </p>

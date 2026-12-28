@@ -22,21 +22,24 @@
           </scm:Note>
         </notes>
                 
-        <path>source/spiralcraft/pioneer/httpd
+        <path>source/spiralcraft/pioneer
         </path>
         
         <resources>
-          <URI>HttpServer.java
+          <URI>httpd/AbstractHttpServletRequest.java
           </URI>
-          <URI>HttpServerRequest.java
+          <URI>httpd/HttpServer.java
           </URI>
-          <URI>HttpServiceContext.java
+          <URI>httpd/HttpServerRequest.java
           </URI>
-          <URI>ServerInputStream.java
+          <URI>httpd/HttpServiceContext.java
           </URI>
-          <URI>SimpleHttpServiceContext.java
+          <URI>httpd/ServerInputStream.java
           </URI>
-          
+          <URI>httpd/SimpleHttpServiceContext.java
+          </URI>
+          <URI>servlet/VariableManager.java
+          </URI>
         </resources>
         
                 

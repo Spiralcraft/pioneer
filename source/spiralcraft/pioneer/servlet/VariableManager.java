@@ -16,6 +16,7 @@
 package spiralcraft.pioneer.servlet;
 
 
+import spiralcraft.net.http.VariableMap;
 import spiralcraft.text.html.URLDataEncoder;
 
 import spiralcraft.vfs.StreamUtil;
@@ -119,8 +120,19 @@ public class VariableManager
 
   public static VariableManager fromStream(int len,InputStream in,Charset encoding)
     throws IOException
+  { return fromStream(len,in,encoding,0);
+  }
+
+  /**
+   * Create a new VariableManager from a form, unless it has more than a number
+   *   of fields. No limit if 0.
+   */
+  public static VariableManager fromStream
+    (int len,InputStream in,Charset encoding,int maxFields)
+    throws IOException
   {
     String post=StreamUtil.readAsciiString(in, len);
+    VariableMap.checkFieldCount(post,maxFields);
     return new VariableManager
       (decodeURLEncoding(post,encoding!=null?encoding:UTF_8));
   }
