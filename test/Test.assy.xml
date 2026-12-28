@@ -976,6 +976,9 @@
         <ht:ServletMappingTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
+        <ht:RpcUploadTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
         <nt:DomainKeyTest
           xmlns:nt="class:/spiralcraft/pioneer/net/test/"
         />

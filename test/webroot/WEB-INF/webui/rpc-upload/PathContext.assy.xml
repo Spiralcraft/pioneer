@@ -1,0 +1,40 @@
+<!-- For RpcUploadTest: handlers which are given a file -->
+<af:PathContext
+  xmlns:af="class:/spiralcraft/servlet/autofilter/"
+  xmlns:rpc="class:/spiralcraft/servlet/rpc/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <filters>
+    <rpc:Filter>
+      <pattern>*</pattern>
+      <global>true</global>
+      <requireHandler>true</requireHandler>
+      <handlers>
+        <rpc:BasicHandler>
+          <name>copy
+          </name>
+          <x>[rpc:Call].response.text
+            =[@ht:UploadCheck].@copy
+              ([rpc:Call].request.postAsVars.getFirst("f.temporaryURI"))
+          </x>
+        </rpc:BasicHandler>
+        <rpc:BasicHandler>
+          <name>move
+          </name>
+          <x>[rpc:Call].response.text
+            =[@ht:UploadCheck].@move
+              ([rpc:Call].request.postAsVars.getFirst("f.temporaryURI"))
+          </x>
+        </rpc:BasicHandler>
+        <rpc:BasicHandler>
+          <name>fail
+          </name>
+          <x>[rpc:Call].response.text
+            =[@ht:UploadCheck].@fail
+              ([rpc:Call].request.postAsVars.getFirst("f.temporaryURI"))
+          </x>
+        </rpc:BasicHandler>
+      </handlers>
+    </rpc:Filter>
+  </filters>
+</af:PathContext>

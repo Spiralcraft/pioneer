@@ -1,0 +1,41 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd uploads through rpc
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>a file that a handler copies is deleted after the call
+      </name>
+      <subjectX>[@ht:UploadCheck].@upload("/rpc-upload/copy")
+      </subjectX>
+      <testX>.equals("200, deleted, kept the file")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>one that it moves is kept
+      </name>
+      <subjectX>[@ht:UploadCheck].@upload("/rpc-upload/move")
+      </subjectX>
+      <testX>.equals("200, deleted, kept the file")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>one is deleted when the handler fails
+      </name>
+      <subjectX>[@ht:UploadCheck].@upload("/rpc-upload/fail")
+      </subjectX>
+      <testX>.equals("500, deleted")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>
