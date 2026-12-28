@@ -112,4 +112,27 @@ public class SpellingCheck
     }
     return ret.toString();
   }
+
+  /**
+   * <p>The spellings of a hidden file's address which do not get a 404, from
+   *   a FileServlet with its default hidden paths, and the ordinary files
+   *   beside it which are not served. The files are made in out/hidden.
+   * </p>
+   */
+  public static String hiddenFilesServed(String host)
+    throws Exception
+  {
+    Path folder=Paths.get("out","hidden");
+    Files.createDirectories(folder.resolve(".svn"));
+    Files.write(folder.resolve(".svn").resolve("entries"),new byte[] {'x'});
+    Files.write(folder.resolve(".svnignore"),new byte[] {'x'});
+
+    String ret=notAnswered(host,"/hidden",".svn","entries","HTTP/1.1 404");
+    if (!RawClient.head(false,47180,"GET",host,"/hidden/.svnignore")
+          .startsWith("HTTP/1.1 200")
+       )
+    { ret+="not served: .svnignore; ";
+    }
+    return ret;
+  }
 }

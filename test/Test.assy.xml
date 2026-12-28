@@ -541,6 +541,85 @@
                 </httpd:SimpleHttpServiceContext>
               </context>
             </httpd:HostMapping>
+            <!-- For the files HiddenFileTest makes in out/hidden -->
+            <httpd:HostMapping>
+              <hostNames>hidden-root.test
+              </hostNames>
+              <context>
+                <httpd:SimpleHttpServiceContext>
+                  <documentRoot>out
+                  </documentRoot>
+                  <servletMappings>
+                    <httpd:ServletMapping>
+                      <servletName>file
+                      </servletName>
+                      <URLPattern>/
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                  </servletMappings>
+                  <servletHolders>
+                    <httpd:ServletHolder>
+                      <servletName>file
+                      </servletName>
+                      <servletClass>spiralcraft.servlet.vfs.FileServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
+                  </servletHolders>
+                </httpd:SimpleHttpServiceContext>
+              </context>
+            </httpd:HostMapping>
+            <httpd:HostMapping>
+              <hostNames>hidden-folder.test
+              </hostNames>
+              <context>
+                <httpd:SimpleHttpServiceContext>
+                  <documentRoot>out
+                  </documentRoot>
+                  <servletMappings>
+                    <httpd:ServletMapping>
+                      <servletName>file
+                      </servletName>
+                      <URLPattern>/hidden/*
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                  </servletMappings>
+                  <servletHolders>
+                    <httpd:ServletHolder>
+                      <servletName>file
+                      </servletName>
+                      <servletClass>spiralcraft.servlet.vfs.FileServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
+                  </servletHolders>
+                </httpd:SimpleHttpServiceContext>
+              </context>
+            </httpd:HostMapping>
+            <httpd:HostMapping>
+              <hostNames>hidden-all.test
+              </hostNames>
+              <context>
+                <httpd:SimpleHttpServiceContext>
+                  <documentRoot>out
+                  </documentRoot>
+                  <servletMappings>
+                    <httpd:ServletMapping>
+                      <servletName>file
+                      </servletName>
+                      <URLPattern>/*
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                  </servletMappings>
+                  <servletHolders>
+                    <httpd:ServletHolder>
+                      <servletName>file
+                      </servletName>
+                      <servletClass>spiralcraft.servlet.vfs.FileServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
+                  </servletHolders>
+                </httpd:SimpleHttpServiceContext>
+              </context>
+            </httpd:HostMapping>
             <!-- For the files RequestPathTest makes in out/names -->
             <httpd:HostMapping>
               <hostNames>names-file.test
@@ -977,6 +1056,9 @@
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <ht:RpcUploadTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:HiddenFileTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <nt:DomainKeyTest

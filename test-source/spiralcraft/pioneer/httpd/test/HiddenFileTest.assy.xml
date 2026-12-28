@@ -1,0 +1,41 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd hidden files of a FileServlet
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>a hidden file is not served, by any spelling
+      </name>
+      <subjectX>[@ht:SpellingCheck].@hiddenFilesServed("hidden-root.test")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor by a servlet mapped to a folder
+      </name>
+      <subjectX>[@ht:SpellingCheck].@hiddenFilesServed("hidden-folder.test")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor by one mapped to every path
+      </name>
+      <subjectX>[@ht:SpellingCheck].@hiddenFilesServed("hidden-all.test")
+      </subjectX>
+      <testX>.equals("")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>
