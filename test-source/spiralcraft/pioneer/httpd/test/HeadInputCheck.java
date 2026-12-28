@@ -30,7 +30,7 @@ import spiralcraft.pioneer.httpd.ServerInputStream;
 public class HeadInputCheck
 {
   private static final int MAX_BYTES=1000;
-  private static final int MAX_MS=1000;
+  private static final int MAX_MS=200;
   private static final String LINE="GET / HTTP/1.1\r\n";
 
   /**

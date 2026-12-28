@@ -20,6 +20,11 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 /**
  * <p>For BodyLimitTest.assy.xml: posts to the test server a body of one size
@@ -50,14 +55,60 @@ public class BodyLimitCheck
   }
 
   /**
+   * <p>Post bodies at several paces at once, on body.test, where a body may
+   *   fall behind 50 bytes a second for 1 second: those that do not get the
+   *   status they should, so that "" is good.
+   * </p>
+   */
+  public static String paces()
+    throws Exception
+  {
+    String page="/unguarded/page.webui";
+    List<Future<String>> results=new ArrayList<Future<String>>();
+    ExecutorService executor=Executors.newCachedThreadPool();
+    try
+    {
+      // 10 bytes a second, too slow, in the site and in one which has the
+      //   grace time of the one above it
+      results.add(executor.submit(() -> pace(page,20,1,100,"408")));
+      results.add(executor.submit(() -> pace("/same"+page,20,1,100,"408")));
+      // 100 bytes a second, over the rate and under the default one, for
+      //   longer than the grace time
+      results.add(executor.submit(() -> pace(page,160,10,100,"200")));
+      results.add(executor.submit(() -> pace("/same"+page,160,10,100,"200")));
+      // Too slow, where there is no rate
+      results.add(executor.submit(() -> pace("/unlimited"+page,16,1,100,"200")));
+
+      StringBuilder ret=new StringBuilder();
+      for (Future<String> result: results)
+      { ret.append(result.get());
+      }
+      return ret.toString();
+    }
+    finally
+    { executor.shutdown();
+    }
+  }
+
+  private static String pace
+    (String path,int size,int piece,int pauseMs,String status)
+    throws Exception
+  {
+    String reply=paced("body.test",path,size,piece,pauseMs);
+    return reply.startsWith("HTTP/1.1 "+status)
+      ?""
+      :path+" by "+piece+": "+reply+"; ";
+  }
+
+  /**
    * <p>Post a body in pieces, with a pause after each, until there is a reply
    * </p>
    */
-  public static String paced
+  private static String paced
     (String host,String path,int size,int piece,int pauseMs)
     throws Exception
   {
-    try (Socket socket=new Socket("localhost",PORT))
+    try (Socket socket=new Socket("127.0.0.1",PORT))
     {
       socket.setSoTimeout(15000);
       OutputStream out=socket.getOutputStream();

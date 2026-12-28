@@ -11,7 +11,7 @@
 
   <!--
     Against the server of test/Test.assy.xml: body.test accepts 1000 bytes, at
-    100 bytes a second after 1 second; /more in it 5000, /same has no setting,
+    50 bytes a second after 1 second; /more in it 5000, /same has no setting,
     and /unlimited has no limit.
   -->
   <sequence>
@@ -96,48 +96,13 @@
       </testX>
     </test:Assertion>
 
+    <!-- At once, since each takes more than the grace time -->
     <test:Assertion>
-      <name>a body that is too slow is cut off
+      <name>a body that is too slow is cut off, and one that keeps to the rate is not
       </name>
-      <subjectX>[@ht:BodyLimitCheck].@paced("body.test","/unguarded/page.webui",900,5,200)
+      <subjectX>[@ht:BodyLimitCheck].@paces()
       </subjectX>
-      <testX>.startsWith("HTTP/1.1 408")
-      </testX>
-    </test:Assertion>
-
-    <test:Assertion>
-      <name>also in a site that has the grace time of the one above it
-      </name>
-      <subjectX>[@ht:BodyLimitCheck].@paced("body.test","/same/unguarded/page.webui",100,5,200)
-      </subjectX>
-      <testX>.startsWith("HTTP/1.1 408")
-      </testX>
-    </test:Assertion>
-
-    <test:Assertion>
-      <name>one that keeps to the rate is accepted, longer than the grace time
-      </name>
-      <subjectX>[@ht:BodyLimitCheck].@paced("body.test","/unguarded/page.webui",900,30,100)
-      </subjectX>
-      <testX>.startsWith("HTTP/1.1 200")
-      </testX>
-    </test:Assertion>
-
-    <test:Assertion>
-      <name>also in a site that has the rate of the one above it
-      </name>
-      <subjectX>[@ht:BodyLimitCheck].@paced("body.test","/same/unguarded/page.webui",900,30,100)
-      </subjectX>
-      <testX>.startsWith("HTTP/1.1 200")
-      </testX>
-    </test:Assertion>
-
-    <test:Assertion>
-      <name>a slow one is accepted where there is no rate
-      </name>
-      <subjectX>[@ht:BodyLimitCheck].@paced("body.test","/unlimited/unguarded/page.webui",100,5,200)
-      </subjectX>
-      <testX>.startsWith("HTTP/1.1 200")
+      <testX>.equals("")
       </testX>
     </test:Assertion>
   </sequence>

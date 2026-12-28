@@ -295,7 +295,7 @@
                   </documentRoot>
                   <maxRequestBodySize>1000
                   </maxRequestBodySize>
-                  <minRequestBodyRate>100
+                  <minRequestBodyRate>50
                   </minRequestBodyRate>
                   <requestBodyGraceSeconds>1
                   </requestBodyGraceSeconds>

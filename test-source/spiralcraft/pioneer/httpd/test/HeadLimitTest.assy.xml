@@ -85,7 +85,7 @@
       <name>a head that comes in time is read
       </name>
       <subjectX>[@ht:HeadInputCheck].@line
-          (0,1)
+          (0,0)
       </subjectX>
       <testX>.equals("GET / HTTP/1.1")
       </testX>
@@ -95,7 +95,7 @@
       <name>a head that comes too slowly is given up
       </name>
       <subjectX>[@ht:HeadInputCheck].@line
-          (0,200)
+          (0,40)
       </subjectX>
       <testX>.equals("too long")
       </testX>
@@ -105,7 +105,7 @@
       <name>the wait for the first byte does not count
       </name>
       <subjectX>[@ht:HeadInputCheck].@line
-          (1500,1)
+          (300,0)
       </subjectX>
       <testX>.equals("GET / HTTP/1.1")
       </testX>
@@ -115,7 +115,7 @@
       <name>a body may come slowly
       </name>
       <subjectX>[@ht:HeadInputCheck].@body
-          (500)
+          (100)
       </subjectX>
       <testX>.equals("body")
       </testX>
