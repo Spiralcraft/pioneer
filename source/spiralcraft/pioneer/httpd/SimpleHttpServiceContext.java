@@ -215,6 +215,7 @@ public class SimpleHttpServiceContext
   private Long maxRequestBodySize;
   private Long maxFormSize;
   private Integer maxFormFields;
+  private Boolean permitPut;
   private Integer minRequestBodyRate;
   private Integer requestBodyGraceSeconds;
   
@@ -1889,12 +1890,28 @@ public class SimpleHttpServiceContext
       return false;
     }
 
+    if (request._context!=this
+        && _authenticator==null
+        && !_authenticateAllMethods
+       )
+    {
+      // Asked by a context below, which serves the request, and with nothing to
+      //   authenticate it by, as the context of all hosts: the site decides
+      return true;
+    }
+
     if (_authenticateAllMethods
-        || _authenticatedMethods.get(request.getMethod())!=null
+        || (_authenticatedMethods.get(request.getMethod())!=null
+            && !("PUT".equals(request.getMethod()) && getPermitPut())
+           )
        )
     {
       if (_authenticator==null)
-      { return false;
+      { 
+        if (!request.isDispatch())
+        { refuseMethod(request,response);
+        }
+        return false;
       }
       
       try
@@ -1921,6 +1938,30 @@ public class SimpleHttpServiceContext
 
 
 
+
+  /**
+   * <p>Answer a method which needs an authenticator, where there is none
+   * </p>
+   */
+  private void refuseMethod
+    (AbstractHttpServletRequest request,HttpServletResponse response)
+    throws IOException
+  {
+    if (log.canLog(Level.INFO))
+    {
+      log.info
+        ("Refused a "+request.getMethod()+", which needs an authenticator"
+        +("PUT".equals(request.getMethod())?" or permitPut":"")
+        +", from "+request.getRemoteAddr()+" for "+request.getRequestURI()
+        );
+    }
+    // Not by an error page: that is a dispatch, with the same method
+    response.setStatus(403);
+    response.setContentType("text/plain");
+    response.getWriter().print
+      (request.getMethod()+" is not permitted on this site.");
+    response.flushBuffer();
+  }
 
   /**
    * Return the file 'type' that can be mapped to
@@ -2779,6 +2820,24 @@ public class SimpleHttpServiceContext
       :_parentContext!=null
       ?_parentContext.getMaxFormFields()
       :DEFAULT_MAX_FORM_FIELDS;
+  }
+
+  /**
+   * <p>Whether a PUT goes to the servlets as any other request does. If not,
+   *   which is the default, it needs an authenticator, and is refused where
+   *   there is none. Unset, a context follows its parent.
+   * </p>
+   */
+  public void setPermitPut(boolean permitPut)
+  { this.permitPut=permitPut;
+  }
+
+  @Override
+  public boolean getPermitPut()
+  {
+    return permitPut!=null
+      ?permitPut
+      :_parentContext!=null && _parentContext.getPermitPut();
   }
 
   /**

@@ -1,7 +1,9 @@
-<!-- For RpcUploadTest: handlers which are given a file -->
+<!-- For RpcUploadTest: handlers which are given a file. For MethodTest: one
+  which reads what it is sent -->
 <af:PathContext
   xmlns:af="class:/spiralcraft/servlet/autofilter/"
   xmlns:rpc="class:/spiralcraft/servlet/rpc/"
+  xmlns:http="class:/javax/servlet/http/"
   xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
   >
   <filters>
@@ -32,6 +34,13 @@
           <x>[rpc:Call].response.text
             =[@ht:UploadCheck].@fail
               ([rpc:Call].request.postAsVars.getFirst("f.temporaryURI"))
+          </x>
+        </rpc:BasicHandler>
+        <rpc:BasicHandler>
+          <name>read
+          </name>
+          <x>[rpc:Call].response.text
+            =[@ht:MethodCheck].@read([http:HttpServletRequest])
           </x>
         </rpc:BasicHandler>
       </handlers>

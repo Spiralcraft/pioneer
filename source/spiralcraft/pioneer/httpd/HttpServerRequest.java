@@ -911,14 +911,9 @@ public class HttpServerRequest
       return;
     }
 
-    if (contentLength>0)
-    { 
-      _apiInputStream
-        =new CappedServletInputStream(_inputStream,contentLength);
-    }
-    else
-    { _apiInputStream=_inputStream;
-    }
+    // Without a length there is no body, and what follows is the next request
+    _apiInputStream
+      =new CappedServletInputStream(_inputStream,Math.max(contentLength,0));
     
     determineRemoteAddress();
    }

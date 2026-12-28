@@ -1,0 +1,149 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd methods and empty bodies
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>a PUT is refused where the site does not permit it
+      </name>
+      <subjectX>[@ht:MethodCheck].@send("PUT","ui.test","/rpc-upload/read","body")
+      </subjectX>
+      <testX>.equals("403")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>where it does, a handler gets it with its body
+      </name>
+      <subjectX>[@ht:MethodCheck].@send("PUT","put.test","/rpc-upload/read","body")
+      </subjectX>
+      <testX>.equals("200 [PUT body]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>as it does a PATCH on any site
+      </name>
+      <subjectX>[@ht:MethodCheck].@send("PATCH","ui.test","/rpc-upload/read","body")
+      </subjectX>
+      <testX>.equals("200 [PATCH body]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a page refuses a PUT, and tells what it takes
+      </name>
+      <subjectX>[@ht:MethodCheck].@send("PUT","put.test","/unguarded/page.webui","body")
+      </subjectX>
+      <testX>.equals("405 allows GET, HEAD, POST")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and a PATCH
+      </name>
+      <subjectX>[@ht:MethodCheck].@send("PATCH","put.test","/unguarded/page.webui","")
+      </subjectX>
+      <testX>.equals("405 allows GET, HEAD, POST")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and a DELETE
+      </name>
+      <subjectX>[@ht:MethodCheck].@send("DELETE","put.test","/unguarded/page.webui","")
+      </subjectX>
+      <testX>.equals("405 allows GET, HEAD, POST")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and a method that no one knows
+      </name>
+      <subjectX>[@ht:MethodCheck].@send("FOO","put.test","/unguarded/page.webui","")
+      </subjectX>
+      <testX>.equals("405 allows GET, HEAD, POST")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and goes on taking a POST
+      </name>
+      <subjectX>[@ht:MethodCheck].@send("POST","put.test","/unguarded/page.webui","")
+      </subjectX>
+      <testX>.equals("200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an error page which refuses the method too does not go round
+      </name>
+      <subjectX>[@ht:MethodCheck].@send("PATCH","put-error.test","/unguarded/page.webui","")
+      </subjectX>
+      <testX>.equals("405 allows GET, HEAD, POST")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a PUT does not change a file
+      </name>
+      <subjectX>[@ht:MethodCheck].@put("/put/","file.txt")
+      </subjectX>
+      <testX>.equals("405 allows GET, HEAD, old")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor make one
+      </name>
+      <subjectX>[@ht:MethodCheck].@put("/put/","new.txt")
+      </subjectX>
+      <testX>.equals("404, no file")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>unless the file servlet permits it
+      </name>
+      <subjectX>[@ht:MethodCheck].@put("/put/open/","file.txt")
+      </subjectX>
+      <testX>.equals("201, new")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a request without a body has none, and the next one is answered
+      </name>
+      <subjectX>[@ht:MethodCheck].@twoAtOnce("GET","")
+      </subjectX>
+      <testX>.equals("200 [GET ], 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor has a POST without a length
+      </name>
+      <subjectX>[@ht:MethodCheck].@twoAtOnce("POST","")
+      </subjectX>
+      <testX>.equals("200 [POST ], 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor one with a length of 0
+      </name>
+      <subjectX>[@ht:MethodCheck].@twoAtOnce("PATCH","Content-Length: 0")
+      </subjectX>
+      <testX>.equals("200 [PATCH ], 200")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

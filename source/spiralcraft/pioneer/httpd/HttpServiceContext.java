@@ -201,6 +201,12 @@ public interface HttpServiceContext
   int getMaxFormFields();
 
   /**
+   * <p>Whether a PUT goes to the servlets as any other request does
+   * </p>
+   */
+  boolean getPermitPut();
+
+  /**
    * <p>The slowest rate of a request body in bytes per second, or 0 for no
    *   limit.
    * </p>
