@@ -1,0 +1,305 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:h="class:/spiralcraft/pioneer/httpd/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd patterns of filters and constraints
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <sequence>
+    <test:Assertion>
+      <name>/admin/* matches /admin
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("/admin/*","/admin")
+      </subjectX>
+      <testX>.
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>/admin/* matches /admin/
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("/admin/*","/admin/")
+      </subjectX>
+      <testX>.
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>/admin/* matches /admin/users
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("/admin/*","/admin/users")
+      </subjectX>
+      <testX>.
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>/admin/* does not match /admi
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("/admin/*","/admi")
+      </subjectX>
+      <testX>!.
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>/admin/* does not match /administrator
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("/admin/*","/administrator")
+      </subjectX>
+      <testX>!.
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>/admin/* does not match /admin2/users
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("/admin/*","/admin2/users")
+      </subjectX>
+      <testX>!.
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>/admin/* does not match /
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("/admin/*","/")
+      </subjectX>
+      <testX>!.
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>/a/* matches /a/b
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("/a/*","/a/b")
+      </subjectX>
+      <testX>.
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>/a/* does not match /zzz
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("/a/*","/zzz")
+      </subjectX>
+      <testX>!.
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>* matches /any/page.html
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("*","/any/page.html")
+      </subjectX>
+      <testX>.
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>/* matches /any/page.html
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("/*","/any/page.html")
+      </subjectX>
+      <testX>.
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>/ matches /any/page.html
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("/","/any/page.html")
+      </subjectX>
+      <testX>.
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>*.jsp matches /a/page.jsp
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("*.jsp","/a/page.jsp")
+      </subjectX>
+      <testX>.
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>*.jsp does not match /page.jsp/more
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("*.jsp","/page.jsp/more")
+      </subjectX>
+      <testX>!.
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>/login matches /login
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("/login","/login")
+      </subjectX>
+      <testX>.
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>/login matches /login/reset
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("/login","/login/reset")
+      </subjectX>
+      <testX>.
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>/login matches /login.webui
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("/login","/login.webui")
+      </subjectX>
+      <testX>.
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>/login matches /loginhelp
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("/login","/loginhelp")
+      </subjectX>
+      <testX>.
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>/login does not match /log
+      </name>
+      <subjectX>[@h:PatternMapping].@matchesPattern
+          ("/login","/log")
+      </subjectX>
+      <testX>!.
+      </testX>
+    </test:Assertion>
+
+    <!-- The rest is against the server of test/Test.assy.xml -->
+    <test:Assertion>
+      <name>a constraint of the root site applies in it
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","dispatch.test","/secure")
+      </subjectX>
+      <testX>.contains("Location: https://dispatch.test:47443/secure")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a constraint of a site under a path applies in it
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","dispatch.test","/app/login")
+      </subjectX>
+      <testX>.contains("Location: https://dispatch.test:47443/app/login")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>to a page whose name begins with the pattern too
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","dispatch.test","/app/login.webui")
+      </subjectX>
+      <testX>.contains("Location: https://dispatch.test:47443/app/login.webui")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a constraint of the root site applies below a path it names
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","dispatch.test","/app/parentonly")
+      </subjectX>
+      <testX>.contains("Location: https://dispatch.test:47443/app/parentonly")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>another page of the site under a path is served
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","dispatch.test","/app/other")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a constraint of a site under a path does not apply in the root site
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","dispatch.test","/login")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a filter of the root site runs below its pattern
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","dispatch.test","/admin/users")
+      </subjectX>
+      <testX>.contains("X-Marked: yes")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a filter of the root site does not run for a longer name
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","dispatch.test","/admin2/users")
+      </subjectX>
+      <testX>!.contains("X-Marked")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a filter of the site under a path runs below its pattern
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","dispatch.test","/app/admin/users")
+      </subjectX>
+      <testX>.contains("X-Marked: yes")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a filter of the site under a path does not run for a longer name
+      </name>
+      <subjectX>[@ht:RawClient].@head
+          (false,47180,"GET","dispatch.test","/app/admin2/users")
+      </subjectX>
+      <testX>!.contains("X-Marked")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

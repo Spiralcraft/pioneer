@@ -686,9 +686,13 @@ public class SimpleHttpServiceContext
   { 
     if (securityConstraints!=null)
     {
+      // A parent context checks a request to its child too, so this takes off
+      //   the path of this context, not that of the request's
+      String relativeURI
+        =request.getRequestURI().substring(_contextPath.length());
       for (SecurityConstraint constraint: securityConstraints)
       { 
-        if (constraint.matches(request.getMethod(),request.getRequestURI()))
+        if (constraint.matches(request.getMethod(),relativeURI))
         {
           if (constraint.getRequireSecureChannel())
           { 

@@ -268,6 +268,36 @@
                 <httpd:MultiAliasHttpServiceContext>
                   <documentRoot>webroot
                   </documentRoot>
+                  <securityConstraints>
+                    <httpd:SecurityConstraint>
+                      <resourceCollection>
+                        <httpd:WebResourceCollection>
+                          <URLPatterns>/secure
+                          </URLPatterns>
+                          <URLPatterns>/app/parentonly
+                          </URLPatterns>
+                        </httpd:WebResourceCollection>
+                      </resourceCollection>
+                      <requireSecureChannel>true
+                      </requireSecureChannel>
+                    </httpd:SecurityConstraint>
+                  </securityConstraints>
+                  <filterMappings>
+                    <httpd:FilterMapping>
+                      <filterName>mark
+                      </filterName>
+                      <URLPattern>/admin/*
+                      </URLPattern>
+                    </httpd:FilterMapping>
+                  </filterMappings>
+                  <filters>
+                    <httpd:FilterHolder>
+                      <filterName>mark
+                      </filterName>
+                      <filterClass>spiralcraft.pioneer.httpd.test.MarkFilter
+                      </filterClass>
+                    </httpd:FilterHolder>
+                  </filters>
                   <servletMappings>
                     <httpd:ServletMapping>
                       <servletName>review
@@ -312,6 +342,34 @@
                         <httpd:SimpleHttpServiceContext>
                           <documentRoot>webroot
                           </documentRoot>
+                          <securityConstraints>
+                            <httpd:SecurityConstraint>
+                              <resourceCollection>
+                                <httpd:WebResourceCollection>
+                                  <URLPatterns>/login
+                                  </URLPatterns>
+                                </httpd:WebResourceCollection>
+                              </resourceCollection>
+                              <requireSecureChannel>true
+                              </requireSecureChannel>
+                            </httpd:SecurityConstraint>
+                          </securityConstraints>
+                          <filterMappings>
+                            <httpd:FilterMapping>
+                              <filterName>mark
+                              </filterName>
+                              <URLPattern>/admin/*
+                              </URLPattern>
+                            </httpd:FilterMapping>
+                          </filterMappings>
+                          <filters>
+                            <httpd:FilterHolder>
+                              <filterName>mark
+                              </filterName>
+                              <filterClass>spiralcraft.pioneer.httpd.test.MarkFilter
+                              </filterClass>
+                            </httpd:FilterHolder>
+                          </filters>
                           <servletMappings>
                             <httpd:ServletMapping>
                               <servletName>review
@@ -393,6 +451,9 @@
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <ht:EscapedPathTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:PatternMatchTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <nt:DomainKeyTest

@@ -22,6 +22,21 @@ import spiralcraft.util.ArrayUtil;
  */
 public class PatternMapping
 {
+  /**
+   * <p>Whether a filter or security constraint mapped to a pattern applies to
+   *   a path within its context.
+   * </p>
+   *
+   * <ul>
+   *   <li>"*", "/*" and "/" match every path.</li>
+   *   <li>"*.jsp" matches a path which ends with ".jsp".</li>
+   *   <li>"/admin/*" matches "/admin" and what is below it.</li>
+   *   <li>"/login" matches every path which begins with it, "/login.webui"
+   *     and "/loginhelp" included. The servlet specification has such a
+   *     pattern match that path only, but the security constraints of
+   *     existing configurations, webapp's among them, rely on this.</li>
+   * </ul>
+   */
   public static boolean matchesPattern(String urlPattern,String uri)
   {
     boolean matches=false;
@@ -33,10 +48,12 @@ public class PatternMapping
               )
     { matches=true;
     }
-    else if (urlPattern.endsWith("/*") 
-              && uri.startsWith(urlPattern.substring(0,urlPattern.length()-3))
-            )
-    { matches=true;
+    else if (urlPattern.endsWith("/*"))
+    {
+      int length=urlPattern.length()-2;
+      matches
+        =uri.regionMatches(0,urlPattern,0,length)
+          && (uri.length()==length || uri.charAt(length)=='/');
     }
     else if (uri.startsWith(urlPattern))
     { matches=true;
