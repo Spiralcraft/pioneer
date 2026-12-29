@@ -1,0 +1,15 @@
+<%@doclet
+  tgns:h="class:/spiralcraft/servlet/webui/components/html/"
+  tgns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  tgns:jnet="class:/java/net/"
+%>
+  <%h:Form onPostX="[@ht:UploadFolderCheck].@posted()"%>
+    <%h:FileInput
+      x="[@jnet:URI].@nil"
+      name="f"
+      rootUriX="[@ht:UploadFolderCheck].@root()"
+      createDirs="true"
+      dirUriX='[@jnet:URI].@create("x/y")'
+    /%>
+  <%/h:Form%>
+<%/@doclet%>

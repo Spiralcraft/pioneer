@@ -1,0 +1,158 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd uploads stay in their folder
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>a file is saved in the folder
+      </name>
+      <subjectX>[@ht:UploadFolderCheck].@named("name","my pic.txt")
+      </subjectX>
+      <testX>.equals("200 [root/my pic.txt] posted")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>in a folder below it, if its name says so
+      </name>
+      <subjectX>[@ht:UploadFolderCheck].@named("name","sub/a.txt")
+      </subjectX>
+      <testX>.equals("200 [root/sub/a.txt] posted")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a name can go down and up again
+      </name>
+      <subjectX>[@ht:UploadFolderCheck].@named("name","sub/../a.txt")
+      </subjectX>
+      <testX>.equals("200 [root/a.txt] posted")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>two dots in a name are no way up
+      </name>
+      <subjectX>[@ht:UploadFolderCheck].@named("name","a..b.txt")
+      </subjectX>
+      <testX>.equals("200 [root/a..b.txt] posted")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>no kind of file is refused
+      </name>
+      <subjectX>[@ht:UploadFolderCheck].@named("name","a.webui")
+      </subjectX>
+      <testX>.equals("200 [root/a.webui] posted")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a name that leaves the folder is forbidden, and nothing more is run
+      </name>
+      <subjectX>[@ht:UploadFolderCheck].@named("name","../a.txt")
+      </subjectX>
+      <testX>.equals("403 []")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>so is one that goes down first
+      </name>
+      <subjectX>[@ht:UploadFolderCheck].@named("name","sub/../../a.txt")
+      </subjectX>
+      <testX>.equals("403 []")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and one that comes back
+      </name>
+      <subjectX>[@ht:UploadFolderCheck].@named("name","../root/a.txt")
+      </subjectX>
+      <testX>.equals("403 []")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and two dots alone
+      </name>
+      <subjectX>[@ht:UploadFolderCheck].@named("name","..")
+      </subjectX>
+      <testX>.equals("403 []")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and a name that is sent beside the file
+      </name>
+      <subjectX>[@ht:UploadFolderCheck].@renamed("../a.txt")
+      </subjectX>
+      <testX>.equals("403 []")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a page can choose a folder
+      </name>
+      <subjectX>[@ht:UploadFolderCheck].@named("folder","a.txt")
+      </subjectX>
+      <testX>.equals("200 [root/x/y/a.txt] posted")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>one that leaves the root is forbidden, and is not made
+      </name>
+      <subjectX>[@ht:UploadFolderCheck].@named("folder-out","a.txt")
+      </subjectX>
+      <testX>.equals("403 []")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and one with encoded dots
+      </name>
+      <subjectX>[@ht:UploadFolderCheck].@named("folder-encoded","a.txt")
+      </subjectX>
+      <testX>.equals("403 []")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a file of the server can not be named in a form
+      </name>
+      <subjectX>[@ht:UploadFolderCheck].@forged(false)
+      </subjectX>
+      <testX>.equals("200 [] posted")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor in a multipart form
+      </name>
+      <subjectX>[@ht:UploadFolderCheck].@forged(true)
+      </subjectX>
+      <testX>.equals("200 [] posted")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor to an rpc handler
+      </name>
+      <subjectX>[@ht:UploadFolderCheck].@forgedRpc()
+      </subjectX>
+      <testX>.equals("not copied")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

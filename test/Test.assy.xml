@@ -1171,6 +1171,9 @@
         <ht:RpcUploadTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
+        <ht:UploadFolderTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
         <ht:HiddenFileTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
