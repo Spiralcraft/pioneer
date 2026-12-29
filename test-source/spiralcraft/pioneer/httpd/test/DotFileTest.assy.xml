@@ -1,0 +1,131 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd dot-files of a FileServlet
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>an ordinary file is served
+      </name>
+      <subjectX>[@ht:FileCheck].@dots("dots.test","GET","a.b.html")
+      </subjectX>
+      <testX>.equals("200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a dot-file is not
+      </name>
+      <subjectX>[@ht:FileCheck].@dots("dots.test","GET",".env")
+      </subjectX>
+      <testX>.equals("404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor with its dot encoded
+      </name>
+      <subjectX>[@ht:FileCheck].@dots("dots.test","GET","%2Eenv")
+      </subjectX>
+      <testX>.equals("404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor behind an empty segment
+      </name>
+      <subjectX>[@ht:FileCheck].@dots("dots.test","GET","/.env")
+      </subjectX>
+      <testX>.equals("404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor is a file in a dot-folder
+      </name>
+      <subjectX>[@ht:FileCheck].@dots("dots.test","GET",".folder/a.html")
+      </subjectX>
+      <testX>.equals("404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>well-known addresses are served
+      </name>
+      <subjectX>[@ht:FileCheck].@dots("dots.test","GET",".well-known/a.html")
+      </subjectX>
+      <testX>.equals("200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>but not a dot-file among them
+      </name>
+      <subjectX>[@ht:FileCheck].@dots("dots.test","GET",".well-known/.env")
+      </subjectX>
+      <testX>.equals("404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an ordinary file can be put
+      </name>
+      <subjectX>[@ht:FileCheck].@dots("dots.test","PUT","a.b.html")
+      </subjectX>
+      <testX>.equals("201 written")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a dot-file can not
+      </name>
+      <subjectX>[@ht:FileCheck].@dots("dots.test","PUT",".env")
+      </subjectX>
+      <testX>.equals("404")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a listing shows neither, and escapes the names
+      </name>
+      <subjectX>[@ht:FileCheck].@listing()
+      </subjectX>
+      <testX>.equals(".well-known/ a.b.html c&amp;amp;lt; d.html | .well-known/ a.b.html c&amp;amp;lt;%20d.html")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a servlet shows the names it lists
+      </name>
+      <subjectX>[@ht:FileCheck].@dots("dots-listed.test","GET",".listed")
+      </subjectX>
+      <testX>.equals("200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>each of them
+      </name>
+      <subjectX>[@ht:FileCheck].@dots("dots-listed.test","GET",".also")
+      </subjectX>
+      <testX>.equals("200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and no other
+      </name>
+      <subjectX>[@ht:FileCheck].@dots("dots-listed.test","GET",".well-known/a.html")
+      </subjectX>
+      <testX>.equals("404")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

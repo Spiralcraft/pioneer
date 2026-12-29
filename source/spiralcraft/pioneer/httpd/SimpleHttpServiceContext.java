@@ -3378,6 +3378,7 @@ public class SimpleHttpServiceContext
   private void startControllerFilter()
   {
     controller=new Controller();
+    controller.setUseControlFiles(true);
     FilterConfig config=new FilterConfig()
     {
 

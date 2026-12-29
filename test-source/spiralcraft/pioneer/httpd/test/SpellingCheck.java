@@ -125,13 +125,13 @@ public class SpellingCheck
     Path folder=Paths.get("out","hidden");
     Files.createDirectories(folder.resolve(".svn"));
     Files.write(folder.resolve(".svn").resolve("entries"),new byte[] {'x'});
-    Files.write(folder.resolve(".svnignore"),new byte[] {'x'});
+    Files.write(folder.resolve("a.svn"),new byte[] {'x'});
 
     String ret=notAnswered(host,"/hidden",".svn","entries","HTTP/1.1 404");
-    if (!RawClient.head(false,47180,"GET",host,"/hidden/.svnignore")
+    if (!RawClient.head(false,47180,"GET",host,"/hidden/a.svn")
           .startsWith("HTTP/1.1 200")
        )
-    { ret+="not served: .svnignore; ";
+    { ret+="not served: a.svn; ";
     }
     return ret;
   }

@@ -1,0 +1,140 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd query of a RedirectFilter
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml, and the folders in "moved" of its webui folder -->
+  <sequence>
+    <test:Assertion>
+      <name>an encoded separator stays encoded
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/moved/part/a?q=1%262")
+      </subjectX>
+      <testX>.equals("302 /new/a?q=1%262")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and a plus, and a letter that is not ASCII
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/moved/part/a?q=a%2Bb&amp;r=%C3%A9")
+      </subjectX>
+      <testX>.equals("302 /new/a?q=a%2Bb&amp;r=%C3%A9")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a query that is no URI is handed on
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/moved/part/a?q=a|b%zz")
+      </subjectX>
+      <testX>.equals("302 /new/a?q=a|b%zz")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>without a query there is none
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/moved/part/my%20file")
+      </subjectX>
+      <testX>.equals("302 /new/my%20file")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a query of the address stays as it is
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/moved/part-query/a")
+      </subjectX>
+      <testX>.equals("302 /new/a?k=1%262")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and the other is put after it
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/moved/part-query/a?q=1")
+      </subjectX>
+      <testX>.equals("302 /new/a?k=1%262&amp;q=1")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an address that ends with a parameter has no value without a query
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/moved/part-value/a")
+      </subjectX>
+      <testX>.equals("302 /login/a?returnPath=")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and the query for its value with one
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/moved/part-value/a?q=1")
+      </subjectX>
+      <testX>.equals("302 /login/a?returnPath=q=1")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a permanent redirect does the same
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/moved/permanent/a?q=1%262")
+      </subjectX>
+      <testX>.equals("301 /new/a?q=1%262")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>so does one without a prefix
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/moved/all/a?q=1%262|")
+      </subjectX>
+      <testX>.equals("302 /new?q=1%262|")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>with a query of its own
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/moved/all-query/a?q=1")
+      </subjectX>
+      <testX>.equals("302 /new?path=ddd&amp;q=1")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and without one in the request
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/moved/all-query/a")
+      </subjectX>
+      <testX>.equals("302 /new?path=ddd")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and with a parameter at its end
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/moved/all-value/a?q=1")
+      </subjectX>
+      <testX>.equals("302 /login?returnPath=q=1")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a fixed address of another site gets no query
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/moved/other/a?q=1")
+      </subjectX>
+      <testX>.equals("302 http://other.test/new")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

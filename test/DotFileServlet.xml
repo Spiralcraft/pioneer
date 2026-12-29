@@ -1,0 +1,9 @@
+<vfs:FileServlet
+  xmlns:vfs="class:/spiralcraft/servlet/vfs/"
+  >
+  <!-- For DotFileTest: in place of the default, .well-known -->
+  <visibleDotFiles>.listed
+  </visibleDotFiles>
+  <visibleDotFiles>.also
+  </visibleDotFiles>
+</vfs:FileServlet>

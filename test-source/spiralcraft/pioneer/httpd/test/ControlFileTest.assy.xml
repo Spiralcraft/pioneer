@@ -1,0 +1,68 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd control files
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml, and its folder controlroot -->
+  <sequence>
+    <test:Assertion>
+      <name>a control file is used in a site that does not declare its Controller
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("control-added.test","/plain/page.html")
+      </subjectX>
+      <testX>.equals("302 /by-control-file")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>it is not in one that does
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("control-declared.test","/plain/page.html")
+      </subjectX>
+      <testX>.equals("200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>unless the site turns it on
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("control-on.test","/plain/page.html")
+      </subjectX>
+      <testX>.equals("302 /by-control-file")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the filters of a PathContext hold in the first
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("control-added.test","/guarded/page.html")
+      </subjectX>
+      <testX>.equals("302 /signin")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and in the second
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("control-declared.test","/guarded/page.html")
+      </subjectX>
+      <testX>.equals("302 /signin")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and a control file that is not used is not served
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("control-declared.test","/plain/.control.xml")
+      </subjectX>
+      <testX>.equals("404")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

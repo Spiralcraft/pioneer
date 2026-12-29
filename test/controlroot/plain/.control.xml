@@ -1,0 +1,8 @@
+<af:AutoFilter.list
+  xmlns:af="class:/spiralcraft/servlet/autofilter/"
+  >
+  <af:RedirectFilter>
+    <redirectURL>/by-control-file
+    </redirectURL>
+  </af:RedirectFilter>
+</af:AutoFilter.list>

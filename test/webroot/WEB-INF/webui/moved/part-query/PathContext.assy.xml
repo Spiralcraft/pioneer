@@ -1,0 +1,12 @@
+<af:PathContext
+  xmlns:af="class:/spiralcraft/servlet/autofilter/"
+  >
+  <filters>
+    <af:RedirectFilter>
+      <prefix>/moved/part-query
+      </prefix>
+      <redirectURL>/new?k=1%262
+      </redirectURL>
+    </af:RedirectFilter>
+  </filters>
+</af:PathContext>

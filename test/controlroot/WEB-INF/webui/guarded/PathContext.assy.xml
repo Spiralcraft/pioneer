@@ -1,0 +1,10 @@
+<af:PathContext
+  xmlns:af="class:/spiralcraft/servlet/autofilter/"
+  >
+  <filters>
+    <af:RedirectFilter>
+      <redirectURL>/signin
+      </redirectURL>
+    </af:RedirectFilter>
+  </filters>
+</af:PathContext>
