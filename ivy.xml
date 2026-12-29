@@ -11,7 +11,7 @@
     <dependency org="spiralcraft" name="distrib-common" rev="[0.4.16-dev1,0.5-dev["/>
     <dependency org="spiralcraft" name="core" rev="[0.4.16-dev154,0.5-dev["/>
     
-    <dependency org="spiralcraft" name="servlet" rev="[0.4.16-dev130,0.5-dev["/>
+    <dependency org="spiralcraft" name="servlet" rev="[0.4.16-dev131,0.5-dev["/>
     
     <dependency org="java" name="servlet-api" rev="2.4"/>
         

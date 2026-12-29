@@ -14,6 +14,22 @@
     <details>
 
       <scm:Change>
+        <revision>-dev37
+        </revision>
+
+        <notes>
+          <scm:Note>Refactor HttpServletRequest.getRequestURI() to conform to
+            servlet spec. Requires clients to factor the change as well.
+          </scm:Note>
+        </notes>
+                
+        <path>source/spiralcraft/pioneer/httpd/AbstractHttpServletRequest.java
+        </path>
+        
+        
+      </scm:Change>
+
+      <scm:Change>
         <revision>-dev36
         </revision>
 

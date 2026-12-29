@@ -1368,6 +1368,9 @@
         <ht:RedirectFilterTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
+        <ht:RequestURLTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
         <ht:MethodTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />

@@ -1,0 +1,7 @@
+<%@doclet
+  tgns:w="class:/spiralcraft/servlet/webui/components/"
+  tgns:h="class:/spiralcraft/servlet/webui/components/html/"
+  tgns:webui="class:/spiralcraft/servlet/webui/"
+  tgns:http="class:/javax/servlet/http/"
+  tgns:ht="class:/spiralcraft/pioneer/httpd/test/"
+%>{<%=[ht:RequestURLCheck].url/%>}<%/@doclet%>

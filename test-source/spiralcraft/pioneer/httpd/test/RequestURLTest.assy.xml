@@ -1,0 +1,212 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd the address of a request, and redirects of a page
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml, and the folder "address" of its webui folder -->
+  <sequence>
+    <test:Assertion>
+      <name>getRequestURL has no query
+      </name>
+      <subjectX>[@ht:RequestURLCheck].@printed("/address/plain?id=42")
+      </subjectX>
+      <testX>.equals("/address/plain")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>the whole address has it, as sent
+      </name>
+      <subjectX>[@ht:RequestURLCheck].@printed("/address/full?q=a|b%262")
+      </subjectX>
+      <testX>.equals("/address/full?q=a|b%262")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and nothing where there is none
+      </name>
+      <subjectX>[@ht:RequestURLCheck].@printed("/address/full")
+      </subjectX>
+      <testX>.equals("/address/full")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>as a URI it is escaped where it has to be
+      </name>
+      <subjectX>[@ht:RequestURLCheck].@printed("/address/full-uri?q=a|b%262")
+      </subjectX>
+      <testX>.equals("/address/full-uri?q=a%7Cb%262")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a filter can keep it
+      </name>
+      <subjectX>[@ht:RequestURLCheck].@printed("/address/first?id=42")
+      </subjectX>
+      <testX>.equals("/address/first?id=42")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a GuardFilter sends the query to the login
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/address/locked/order?id=42&amp;tab=2")
+      </subjectX>
+      <testX>.equals("302 /login?referer=http%3A%2F%2Fui.test%2Faddress%2Flocked%2Forder%3Fid%3D42%26tab%3D2")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and one that is no URI
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/address/locked/order?q=a|b")
+      </subjectX>
+      <testX>.equals("302 /login?referer=http%3A%2F%2Fui.test%2Faddress%2Flocked%2Forder%3Fq%3Da%7Cb")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and to the address for a guard that is not met
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/address/unmet/order?id=42")
+      </subjectX>
+      <testX>.equals("302 /noauth?referer=http%3A%2F%2Fui.test%2Faddress%2Funmet%2Forder%3Fid%3D42")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a GuardCondition too
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/address/refused/order?id=42")
+      </subjectX>
+      <testX>.equals("302 /verify?referer=http%3A%2F%2Fui.test%2Faddress%2Frefused%2Forder%3Fid%3D42")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and a Guard
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/address/guard?id=42")
+      </subjectX>
+      <testX>.equals("302 /login?referer=http%3A%2F%2Fui.test%2Faddress%2Fguard%3Fid%3D42")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and the refererParameter
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/address/back?id=42")
+      </subjectX>
+      <testX>.equals("302 /list?back=http%3A%2F%2Fui.test%2Faddress%2Fback%3Fid%3D42")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a Redirect keeps what is after the #
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/address/fragment")
+      </subjectX>
+      <testX>.equals("302 /list?a=1#item")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and an encoded path
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/address/escaped")
+      </subjectX>
+      <testX>.equals("302 /a%2Fb%3Fc%20d")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>it finds a relative address, whatever the query
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/address/relative?q=a|b")
+      </subjectX>
+      <testX>.equals("302 /address/other")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>it puts the query of the request first
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/address/merge?q=1%262")
+      </subjectX>
+      <testX>.equals("302 /list?q=1%262&amp;z=1")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>escaped where it has to be
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/address/merge?q=a|b")
+      </subjectX>
+      <testX>.equals("302 /list?q=a%7Cb&amp;z=1")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>it does not go to its own address
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/address/self")
+      </subjectX>
+      <testX>.equals("200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>but it does to drop a query
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/address/self?a=1")
+      </subjectX>
+      <testX>.equals("302 /address/self")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>nor round and round for a #
+      </name>
+      <subjectX>[@ht:FileCheck].@answer("ui.test","/address/self-fragment")
+      </subjectX>
+      <testX>.equals("200")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an action keeps what is after the #
+      </name>
+      <subjectX>[@ht:RequestURLCheck].@printed("/address/go?to=/list?a=1%23item")
+      </subjectX>
+      <testX>.equals("/list?a=1#item")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and an encoded path
+      </name>
+      <subjectX>[@ht:RequestURLCheck].@printed("/address/go?to=/my%2520file")
+      </subjectX>
+      <testX>.equals("/my%20file")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and finds a relative address, whatever the query
+      </name>
+      <subjectX>[@ht:RequestURLCheck].@printed("/address/go?to=other&amp;q=a|b")
+      </subjectX>
+      <testX>.equals("/address/other")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

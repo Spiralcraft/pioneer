@@ -550,6 +550,10 @@ public abstract class AbstractHttpServletRequest
     // log.fine("Content-Type full type: "+_contentType.getFullType());
   }
   
+  /**
+   * The address without the query, as specified; for the whole address see
+   *   RequestPath.fullRequestURL()
+   */
   @Override
   public StringBuffer getRequestURL()
   {
@@ -562,9 +566,6 @@ public abstract class AbstractHttpServletRequest
     { buf.append(":").append(getServerPort());
     }
     buf.append(getRequestURI());
-    if (getQueryString()!=null)
-    { buf.append("?").append(getQueryString());
-    }
     return buf;
   }  
   

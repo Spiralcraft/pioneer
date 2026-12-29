@@ -1,0 +1,23 @@
+<!-- For RequestURLTest: a login which nobody has made, and what a filter
+  keeps of the first request of a session -->
+<af:PathContext
+  xmlns:af="class:/spiralcraft/servlet/autofilter/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  xmlns:kit="class:/spiralcraft/servlet/kit/"
+  xmlns:http="class:/javax/servlet/http/"
+  >
+  <filters>
+    <af:SessionStateFilter>
+      <pattern>*</pattern>
+      <global>true</global>
+      <constructor>[@ht:RequestURLCheck].@login()
+      </constructor>
+    </af:SessionStateFilter>
+    <af:SessionStateFilter>
+      <pattern>*</pattern>
+      <constructor>[@ht:RequestURLCheck].@first
+        ([@kit:RequestPath].@fullRequestURL([http:HttpServletRequest]))
+      </constructor>
+    </af:SessionStateFilter>
+  </filters>
+</af:PathContext>

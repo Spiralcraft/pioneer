@@ -25,8 +25,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * <p>For ControlFileTest, DotFileTest and RedirectFilterTest: what the server
- *   answers, in short.
+ * <p>For ControlFileTest, DotFileTest, RedirectFilterTest and RequestURLTest:
+ *   what the server answers, in short.
  * </p>
  */
 public class FileCheck

@@ -1,0 +1,16 @@
+<af:PathContext
+  xmlns:af="class:/spiralcraft/servlet/autofilter/"
+  >
+  <filters>
+    <af:GuardFilter>
+      <pattern>*</pattern>
+      <guardX>true</guardX>
+      <conditions>
+        <af:GuardCondition>
+          <guardX>false</guardX>
+          <redirectUri>/verify</redirectUri>
+        </af:GuardCondition>
+      </conditions>
+    </af:GuardFilter>
+  </filters>
+</af:PathContext>
