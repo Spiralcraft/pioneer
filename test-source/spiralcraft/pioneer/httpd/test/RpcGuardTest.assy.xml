@@ -1,0 +1,140 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd guard of an rpc handler
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml, and the folder "rpc-guard" of its webui folder -->
+  <sequence>
+    <test:Assertion>
+      <name>a true assertion lets the call through
+      </name>
+      <subjectX>[@ht:RpcGuardCheck].@call("true")
+      </subjectX>
+      <testX>.equals("200 ran, handler run")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a false one refuses
+      </name>
+      <subjectX>[@ht:RpcGuardCheck].@call("false")
+      </subjectX>
+      <testX>.equals("400 Unable to service request")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>one that fails with an error refuses
+      </name>
+      <subjectX>[@ht:RpcGuardCheck].@call("broken")
+      </subjectX>
+      <testX>.equals("500 Error handling request")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>so does the second of two
+      </name>
+      <subjectX>[@ht:RpcGuardCheck].@call("second-broken")
+      </subjectX>
+      <testX>.equals("500 Error handling request")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a false one with a denialResponse gives that
+      </name>
+      <subjectX>[@ht:RpcGuardCheck].@call("false-denial")
+      </subjectX>
+      <testX>.equals("403 denied")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and the default one where that is null
+      </name>
+      <subjectX>[@ht:RpcGuardCheck].@call("false-no-denial")
+      </subjectX>
+      <testX>.equals("400 Unable to service request")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and refuses where that fails
+      </name>
+      <subjectX>[@ht:RpcGuardCheck].@call("false-broken-denial")
+      </subjectX>
+      <testX>.equals("500 Error handling request")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>it runs onFailure
+      </name>
+      <subjectX>[@ht:RpcGuardCheck].@call("false-action")
+      </subjectX>
+      <testX>.equals("403 denied, onFailure run")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and refuses where that fails
+      </name>
+      <subjectX>[@ht:RpcGuardCheck].@call("false-broken-action")
+      </subjectX>
+      <testX>.equals("500 Error handling request")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a denialResponse alone refuses
+      </name>
+      <subjectX>[@ht:RpcGuardCheck].@call("denial")
+      </subjectX>
+      <testX>.equals("403 denied")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and runs onFailure
+      </name>
+      <subjectX>[@ht:RpcGuardCheck].@call("denial-action")
+      </subjectX>
+      <testX>.equals("403 denied, onFailure run")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>one that is null lets the call through
+      </name>
+      <subjectX>[@ht:RpcGuardCheck].@call("no-denial")
+      </subjectX>
+      <testX>.equals("200 ran, handler run")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>one that fails refuses
+      </name>
+      <subjectX>[@ht:RpcGuardCheck].@call("broken-denial")
+      </subjectX>
+      <testX>.equals("500 Error handling request")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a guard with nothing in it refuses
+      </name>
+      <subjectX>[@ht:RpcGuardCheck].@call("empty")
+      </subjectX>
+      <testX>.equals("400 Unable to service request")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>
