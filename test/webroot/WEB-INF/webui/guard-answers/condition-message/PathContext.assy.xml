@@ -1,0 +1,15 @@
+<af:PathContext
+  xmlns:af="class:/spiralcraft/servlet/autofilter/"
+  >
+  <filters>
+    <af:GuardFilter>
+      <guardX>true</guardX>
+      <conditions>
+        <af:GuardCondition>
+          <guardX>false</guardX>
+          <messageX>"Not for you"</messageX>
+        </af:GuardCondition>
+      </conditions>
+    </af:GuardFilter>
+  </filters>
+</af:PathContext>

@@ -1,0 +1,3 @@
+<%@doclet
+  tgns:w="class:/spiralcraft/servlet/webui/components/"
+%><%w:Guard loginURI="/login?x=1"%>content<%/w:Guard%><%/@doclet%>

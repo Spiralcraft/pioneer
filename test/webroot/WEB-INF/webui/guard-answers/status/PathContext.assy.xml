@@ -1,0 +1,10 @@
+<af:PathContext
+  xmlns:af="class:/spiralcraft/servlet/autofilter/"
+  >
+  <filters>
+    <af:GuardFilter>
+      <guardX>false</guardX>
+      <responseCode>401</responseCode>
+    </af:GuardFilter>
+  </filters>
+</af:PathContext>

@@ -1,0 +1,10 @@
+<af:PathContext
+  xmlns:af="class:/spiralcraft/servlet/autofilter/"
+  xmlns:http="class:/javax/servlet/http/"
+  >
+  <filters>
+    <af:GuardFilter>
+      <guardX>false{[http:HttpServletResponse].sendError(429),.}</guardX>
+    </af:GuardFilter>
+  </filters>
+</af:PathContext>

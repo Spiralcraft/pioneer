@@ -1,0 +1,15 @@
+<af:PathContext
+  xmlns:af="class:/spiralcraft/servlet/autofilter/"
+  xmlns:http="class:/javax/servlet/http/"
+  >
+  <filters>
+    <af:GuardFilter>
+      <guardX>true</guardX>
+      <conditions>
+        <af:GuardCondition>
+          <guardX>false{[http:HttpServletResponse].sendRedirect("/x"),.}</guardX>
+        </af:GuardCondition>
+      </conditions>
+    </af:GuardFilter>
+  </filters>
+</af:PathContext>

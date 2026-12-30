@@ -1,0 +1,12 @@
+<af:PathContext
+  xmlns:af="class:/spiralcraft/servlet/autofilter/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <filters>
+    <af:SessionStateFilter>
+      <pattern>*</pattern>
+      <global>true</global>
+      <constructor>[@ht:RequestURLCheck].@login()</constructor>
+    </af:SessionStateFilter>
+  </filters>
+</af:PathContext>

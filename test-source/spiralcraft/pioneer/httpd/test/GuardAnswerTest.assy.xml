@@ -1,0 +1,221 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd what a guard answers
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml, and the folder "guard-answers" of its webui folder -->
+  <sequence>
+    <test:Assertion>
+      <name>a refusal is a 403
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("nothing/page")
+      </subjectX>
+      <testX>.equals("403")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and as a condition
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("condition-nothing/page")
+      </subjectX>
+      <testX>.equals("403")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>or the responseCode
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("status/page")
+      </subjectX>
+      <testX>.equals("401")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and as a condition
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("condition-status/page")
+      </subjectX>
+      <testX>.equals("401")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a message is a 403 too
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("message/page")
+      </subjectX>
+      <testX>.equals("403 Not for you")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and as a condition
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("condition-message/page")
+      </subjectX>
+      <testX>.equals("403 Not for you")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and is sent whole
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("letters/page")
+      </subjectX>
+      <testX>.equals("401 caf&#233; &#8364; end")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and as a condition
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("condition-letters/page")
+      </subjectX>
+      <testX>.equals("401 caf&#233; &#8364; end")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a redirect keeps the query of its address
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("query/page")
+      </subjectX>
+      <testX>.equals("302 /noauth?x=1&amp;referer=http%3A%2F%2Fui.test%2Fguard-answers%2Fquery%2Fpage")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and as a condition
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("condition-query/page")
+      </subjectX>
+      <testX>.equals("302 /noauth?x=1&amp;referer=http%3A%2F%2Fui.test%2Fguard-answers%2Fcondition-query%2Fpage")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and its host
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("host/page")
+      </subjectX>
+      <testX>.equals("302 https://accounts.test/noauth?referer=http%3A%2F%2Fui.test%2Fguard-answers%2Fhost%2Fpage")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and as a condition
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("condition-host/page")
+      </subjectX>
+      <testX>.equals("302 https://accounts.test/noauth?referer=http%3A%2F%2Fui.test%2Fguard-answers%2Fcondition-host%2Fpage")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an error sent by the guard stays
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("own-error/page")
+      </subjectX>
+      <testX>.equals("429 *")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and as a condition
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("condition-own-error/page")
+      </subjectX>
+      <testX>.equals("429 *")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and its redirect
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("own-redirect/page")
+      </subjectX>
+      <testX>.equals("302 /x")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and as a condition
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("condition-own-redirect/page")
+      </subjectX>
+      <testX>.equals("302 /x")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and its status
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("own-status/page")
+      </subjectX>
+      <testX>.equals("429")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and as a condition
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("condition-own-status/page")
+      </subjectX>
+      <testX>.equals("429")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a login without an address is a 403
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("login/page")
+      </subjectX>
+      <testX>.equals("403")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>so is an address without a login
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("unused-login/page")
+      </subjectX>
+      <testX>.equals("403")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a login keeps the query of its address
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("login-query/page")
+      </subjectX>
+      <testX>.equals("302 /login?x=1&amp;referer=http%3A%2F%2Fui.test%2Fguard-answers%2Flogin-query%2Fpage")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a Guard of a page keeps it too
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("pages/query")
+      </subjectX>
+      <testX>.equals("302 /login?x=1&amp;referer=http%3A%2F%2Fui.test%2Fguard-answers%2Fpages%2Fquery")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and the host
+      </name>
+      <subjectX>[@ht:GuardAnswerCheck].@answer("pages/host")
+      </subjectX>
+      <testX>.equals("302 https://accounts.test/login?referer=http%3A%2F%2Fui.test%2Fguard-answers%2Fpages%2Fhost")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>
