@@ -1,0 +1,183 @@
+<test:TestGroup
+  xmlns:test="class:/spiralcraft/test/"
+  xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  >
+  <name>spiralcraft.pioneer.httpd error pages for any method, and the bodies a page reads
+  </name>
+
+  <!-- A failed assertion fails the run, and so the build -->
+  <throwFailure>true
+  </throwFailure>
+
+  <!-- Against the server of test/Test.assy.xml -->
+  <sequence>
+    <test:Assertion>
+      <name>a missing path has its error page
+      </name>
+      <subjectX>[@ht:ErrorDispatchCheck].@send
+          ("GET","error.test","/none","","")
+      </subjectX>
+      <testX>.equals("404 [GET GET null] session")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>for a POST of XML too, which the page gets as a GET
+      </name>
+      <subjectX>[@ht:ErrorDispatchCheck].@send
+          ("POST","error.test","/none","text/xml","&lt;a/>")
+      </subjectX>
+      <testX>.equals("404 [GET POST null] session")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and of JSON
+      </name>
+      <subjectX>[@ht:ErrorDispatchCheck].@send
+          ("POST","error.test","/none","application/json","{}")
+      </subjectX>
+      <testX>.equals("404 [GET POST null] session")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and of a body without a type
+      </name>
+      <subjectX>[@ht:ErrorDispatchCheck].@send
+          ("POST","error.test","/none","","abc")
+      </subjectX>
+      <testX>.equals("404 [GET POST null] session")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and of a form, which the page does not read
+      </name>
+      <subjectX>[@ht:ErrorDispatchCheck].@send
+          ("POST","error.test","/none","application/x-www-form-urlencoded","a=b")
+      </subjectX>
+      <testX>.equals("404 [GET POST null] session")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and for a GET with a body
+      </name>
+      <subjectX>[@ht:ErrorDispatchCheck].@send
+          ("GET","error.test","/none","text/xml","abc")
+      </subjectX>
+      <testX>.equals("404 [GET GET null] session")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>an error page that is a file is sent for a POST
+      </name>
+      <subjectX>[@ht:ErrorDispatchCheck].@send
+          ("POST","off.test","/none.html","text/xml","abc")
+      </subjectX>
+      <testX>.equals("404 file")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a PUT into a folder that is not there leaves the error page as it is
+      </name>
+      <subjectX>[@ht:ErrorDispatchCheck].@putNowhere()
+      </subjectX>
+      <testX>.equals("404 [old], [old]")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a page reads a form
+      </name>
+      <subjectX>[@ht:ErrorDispatchCheck].@send
+          ("POST","error.test","/error/page","application/x-www-form-urlencoded","a=b")
+      </subjectX>
+      <testX>.equals("200 [POST null b] session")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>whatever the case of its type
+      </name>
+      <subjectX>[@ht:ErrorDispatchCheck].@send
+          ("POST","error.test","/error/page","Application/X-WWW-Form-URLEncoded; charset=UTF-8","a=b")
+      </subjectX>
+      <testX>.equals("200 [POST null b] session")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and a multipart form
+      </name>
+      <subjectX>[@ht:ErrorDispatchCheck].@sendMultipart
+          ("error.test","/error/page","multipart/form-data")
+      </subjectX>
+      <testX>.equals("200 [POST null b] session")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>whatever the case of its type, again
+      </name>
+      <subjectX>[@ht:ErrorDispatchCheck].@sendMultipart
+          ("error.test","/error/page","Multipart/Form-Data")
+      </subjectX>
+      <testX>.equals("200 [POST null b] session")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a POST without a body needs no type
+      </name>
+      <subjectX>[@ht:ErrorDispatchCheck].@send
+          ("POST","error.test","/error/page","","")
+      </subjectX>
+      <testX>.equals("200 [POST null null] session")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a page refuses XML, and starts no session
+      </name>
+      <subjectX>[@ht:ErrorDispatchCheck].@send
+          ("POST","error.test","/error/page","text/xml","abc")
+      </subjectX>
+      <testX>.equals("415")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and JSON
+      </name>
+      <subjectX>[@ht:ErrorDispatchCheck].@send
+          ("POST","error.test","/error/page","application/json","{}")
+      </subjectX>
+      <testX>.equals("415")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>and a body without a type
+      </name>
+      <subjectX>[@ht:ErrorDispatchCheck].@send
+          ("POST","error.test","/error/page","","abc")
+      </subjectX>
+      <testX>.equals("415")
+      </testX>
+    </test:Assertion>
+
+    <test:Assertion>
+      <name>a HEAD for a missing path has no body, and the next request is answered
+      </name>
+      <subjectX>[@ht:RawClient].@headThenGet
+          (47180,"error.test","/none","/error/page")
+      </subjectX>
+      <testX>.startsWith("HTTP/1.1 200")
+      </testX>
+    </test:Assertion>
+  </sequence>
+</test:TestGroup>

@@ -1955,7 +1955,7 @@ public class SimpleHttpServiceContext
         +", from "+request.getRemoteAddr()+" for "+request.getRequestURI()
         );
     }
-    // Not by an error page: that is a dispatch, with the same method
+    // In plain text, and not by the error page of the site
     response.setStatus(403);
     response.setContentType("text/plain");
     response.getWriter().print

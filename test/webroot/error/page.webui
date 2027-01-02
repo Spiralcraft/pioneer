@@ -1,0 +1,4 @@
+<%@doclet
+  tgns:ht="class:/spiralcraft/pioneer/httpd/test/"
+  tgns:http="class:/javax/servlet/http/"
+%><%=[@ht:ErrorDispatchCheck].@given([http:HttpServletRequest])/%><%/@doclet%>

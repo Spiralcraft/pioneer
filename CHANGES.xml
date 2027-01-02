@@ -18,6 +18,30 @@
         </revision>
 
         <notes>
+          <scm:Note>Dispatch errors as GET requests so bodies don't get posted
+          </scm:Note>
+        </notes>
+                
+        <path>source/spiralcraft/pioneer/httpd
+        </path>
+        
+        <resources>
+          <URI>DispatchServerRequest.java
+          </URI>
+          <URI>ServerRequestDispatcher.java
+          </URI>
+          <URI>SimpleHttpServiceContext.java
+          </URI>
+        </resources>
+        
+          
+      </scm:Change>
+
+      <scm:Change>
+        <revision>-dev37
+        </revision>
+
+        <notes>
           <scm:Note>Refactor HttpServletRequest.getRequestURI() to conform to
             servlet spec. Requires clients to factor the change as well.
           </scm:Note>

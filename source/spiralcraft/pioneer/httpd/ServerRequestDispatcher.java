@@ -151,6 +151,11 @@ public class ServerRequestDispatcher
       ("javax.servlet.error.request_uri"
       ,((HttpServletRequest) request).getRequestURI()
       );
+    // The page itself gets a GET
+    dispatchRequest.setAttribute
+      ("javax.servlet.error.method"
+      ,((HttpServletRequest) request).getMethod()
+      );
     dispatchRequest.setAttribute
       ("javax.servlet.error.servlet_name"
       ,request.getAttribute(ServletHolder.SERVLET_NAME_ATTRIBUTE)

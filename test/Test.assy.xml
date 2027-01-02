@@ -654,6 +654,85 @@
                 </httpd:SimpleHttpServiceContext>
               </context>
             </httpd:HostMapping>
+            <!-- For ErrorDispatchTest -->
+            <httpd:HostMapping>
+              <hostNames>error.test
+              </hostNames>
+              <context>
+                <httpd:SimpleHttpServiceContext>
+                  <documentRoot>webroot
+                  </documentRoot>
+                  <servletMappings>
+                    <httpd:ServletMapping>
+                      <servletName>ui
+                      </servletName>
+                      <URLPattern>/
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                  </servletMappings>
+                  <servletHolders>
+                    <httpd:ServletHolder>
+                      <servletName>ui
+                      </servletName>
+                      <servletClass>spiralcraft.servlet.webui.UIServlet
+                      </servletClass>
+                    </httpd:ServletHolder>
+                  </servletHolders>
+                  <errorPages>
+                    <httpd:ErrorPage>
+                      <errorCode>404
+                      </errorCode>
+                      <location>/error/page
+                      </location>
+                    </httpd:ErrorPage>
+                  </errorPages>
+                </httpd:SimpleHttpServiceContext>
+              </context>
+            </httpd:HostMapping>
+            <httpd:HostMapping>
+              <hostNames>put-nowhere.test
+              </hostNames>
+              <context>
+                <httpd:SimpleHttpServiceContext>
+                  <documentRoot>out
+                  </documentRoot>
+                  <permitPut>true
+                  </permitPut>
+                  <servletMappings>
+                    <httpd:ServletMapping>
+                      <servletName>file
+                      </servletName>
+                      <URLPattern>/
+                      </URLPattern>
+                    </httpd:ServletMapping>
+                  </servletMappings>
+                  <servletHolders>
+                    <httpd:ServletHolder>
+                      <servletName>file
+                      </servletName>
+                      <servletClass>spiralcraft.servlet.vfs.FileServlet
+                      </servletClass>
+                      <initParameters>
+                        <httpd:InitParameter>
+                          <name>permitPut
+                          </name>
+                          <value>true
+                          </value>
+                        </httpd:InitParameter>
+                      </initParameters>
+                    </httpd:ServletHolder>
+                  </servletHolders>
+                  <errorPages>
+                    <httpd:ErrorPage>
+                      <errorCode>404
+                      </errorCode>
+                      <location>/error-put/404.html
+                      </location>
+                    </httpd:ErrorPage>
+                  </errorPages>
+                </httpd:SimpleHttpServiceContext>
+              </context>
+            </httpd:HostMapping>
             <!-- For the files HiddenFileTest makes in out/hidden -->
             <httpd:HostMapping>
               <hostNames>hidden-root.test
@@ -1378,6 +1457,9 @@
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <ht:MethodTest
+          xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
+        />
+        <ht:ErrorDispatchTest
           xmlns:ht="class:/spiralcraft/pioneer/httpd/test/"
         />
         <nt:DomainKeyTest

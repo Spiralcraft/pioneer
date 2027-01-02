@@ -84,7 +84,7 @@
     </test:Assertion>
 
     <test:Assertion>
-      <name>an error page which refuses the method too does not go round
+      <name>a page which refuses a method can be the error page for it
       </name>
       <subjectX>[@ht:MethodCheck].@send("PATCH","put-error.test","/unguarded/page.webui","")
       </subjectX>

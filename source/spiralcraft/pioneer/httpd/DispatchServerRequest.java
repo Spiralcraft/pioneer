@@ -253,9 +253,17 @@ public class DispatchServerRequest
 	{ return containingRequest.getIntHeader(name);
   }
 	
+  /**
+   * GET for an error page, whatever the method of the request that failed, as
+   *   of Servlet 6.1, 10.9.2. ServerRequestDispatcher.sendError() gives the
+   *   page the original one in an attribute.
+   */
 	@Override
   public String getMethod()
-	{ return containingRequest.getMethod();
+	{
+	  return _source==DispatcherType.ERROR
+	    ?"GET"
+	    :containingRequest.getMethod();
 	}
 	
 	
