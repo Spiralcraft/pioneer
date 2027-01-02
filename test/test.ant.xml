@@ -32,7 +32,7 @@
     />
     <devtask
       codebase=".."
-      exec="--log out/spiralcraft --consoleLog Test"
+      exec="--log out/spiralcraft Test"
     />
   </target>
 
